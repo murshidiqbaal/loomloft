@@ -25,64 +25,12 @@ export default function Navbar() {
 
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  // Admin access via Keyboard shortcut: Ctrl + Shift + A (or Cmd + Shift + A on Mac)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const isA = e.key === "a" || e.key === "A" || e.code === "KeyA";
-      const isModifier = e.ctrlKey || e.metaKey;
-
-      if (isModifier && e.shiftKey && isA) {
-        e.preventDefault();
-        e.stopPropagation();
-        showToast("Opening Admin Console (Ctrl+Shift+A)...", "info");
-        router.push("/admin");
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [router, showToast]);
-
-  // Admin access via 3-clicks on Logo
-  const clickCountRef = useRef(0);
-  const clickResetTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const singleClickTimerRef = useRef<NodeJS.Timeout | null>(null);
-
   const handleLogoClick = (e: React.MouseEvent) => {
-    // Intercept default link navigation to allow multi-click detection without page refresh
     e.preventDefault();
-    clickCountRef.current += 1;
-    const currentCount = clickCountRef.current;
-
-    // Clear reset timer on every click
-    if (clickResetTimerRef.current) {
-      clearTimeout(clickResetTimerRef.current);
-    }
-
-    // Detect 3 clicks (either browser native e.detail === 3 or counter >= 3)
-    if (e.detail === 3 || currentCount >= 3) {
-      if (singleClickTimerRef.current) {
-        clearTimeout(singleClickTimerRef.current);
-      }
-      clickCountRef.current = 0;
-      setMobileMenuOpen(false);
-      showToast("Accessing Admin Console (3-click trigger)...", "info");
-      router.push("/admin");
-      return;
-    }
-
-    // Reset multi-click counter after 1200ms of inactivity
-    clickResetTimerRef.current = setTimeout(() => {
-      clickCountRef.current = 0;
-    }, 1200);
-
-    // If it's the first click and user is not on "/", prepare normal home navigation
-    if (currentCount === 1 && pathname !== "/") {
-      singleClickTimerRef.current = setTimeout(() => {
-        if (clickCountRef.current < 3) {
-          router.push("/");
-        }
-      }, 450);
+    if (pathname !== "/") {
+      router.push("/");
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 

@@ -8,8 +8,8 @@ export async function POST(req: NextRequest) {
     const cleanEmail = email?.trim().toLowerCase();
     const cleanPassword = password?.trim();
 
-    // Verify Admin Credentials (loomloft2026@gmail.com / Admin@2026)
-    if (cleanEmail === "loomloft2026@gmail.com" && cleanPassword === "Admin@2026") {
+    // Verify Admin Credentials
+    if (cleanEmail === "loomloft2026@gmail.com" && cleanPassword === "Loomloft@2026") {
       const cookieStore = await cookies();
       const sessionData = {
         userId: "admin-curator-01",

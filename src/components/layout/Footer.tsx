@@ -18,26 +18,8 @@ export default function Footer() {
   const clickCountRef = useRef(0);
   const clickTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const handleLogoClick = (e: React.MouseEvent) => {
-    clickCountRef.current += 1;
-
-    if (clickTimerRef.current) {
-      clearTimeout(clickTimerRef.current);
-    }
-
-    if (e.detail === 3 || clickCountRef.current >= 3) {
-      e.preventDefault();
-      e.stopPropagation();
-      clickCountRef.current = 0;
-      showToast("Opening Admin Management Atelier...", "info");
-      router.push("/admin");
-      return;
-    }
-
-    // Reset click count after 1200ms if 3 clicks not completed
-    clickTimerRef.current = setTimeout(() => {
-      clickCountRef.current = 0;
-    }, 1200);
+  const handleLogoClick = () => {
+    // Standard logo click
   };
 
   const handleSubscribe = (e: React.FormEvent) => {
@@ -279,11 +261,6 @@ export default function Footer() {
                 <span className="hover:text-[#e5a110] transition-colors cursor-pointer">
                   7-Day Heirloom Exchanges
                 </span>
-              </li>
-              <li>
-                <Link href="/admin" className="text-stone-500 hover:text-[#e5a110] transition-colors">
-                  Curator Portal (Admin)
-                </Link>
               </li>
             </ul>
           </div>

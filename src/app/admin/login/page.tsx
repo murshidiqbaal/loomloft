@@ -77,12 +77,6 @@ export default function AdminLoginPage() {
     }
   };
 
-  const autoFillDemo = () => {
-    setEmail("loomloft2026@gmail.com");
-    setPassword("Admin@2026");
-    setErrorMsg("");
-  };
-
   return (
     <div className="min-h-screen bg-[#020b06] text-white flex items-center justify-center p-4 relative overflow-hidden">
       {/* Ambient background light orbs */}
@@ -180,35 +174,7 @@ export default function AdminLoginPage() {
             <span>{isLoading ? "Verifying Credentials..." : "Access Admin Console"}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
-
-          {/* Auto fill helper */}
-          <div className="pt-2 text-center">
-            <button
-              type="button"
-              onClick={autoFillDemo}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg glass-card hover:bg-white/10 text-[11px] text-[#f5b92e] hover:text-white border border-[#e5a110]/30 transition-all cursor-pointer"
-            >
-              <Sparkles className="w-3 h-3 text-[#f5b92e]" />
-              <span>Fill Admin Credentials</span>
-            </button>
-          </div>
         </form>
-
-        {/* Credentials reminder */}
-        <div className="pt-4 border-t border-white/10 space-y-1 text-left text-[11px] text-stone-300 bg-black/40 p-3 rounded-2xl border border-white/5">
-          <div className="flex items-center space-x-1.5 text-[#f5b92e] font-serif uppercase tracking-wider text-[10px] font-semibold">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Master Guild Credentials</span>
-          </div>
-          <div className="flex justify-between font-mono text-[10px] pt-1">
-            <span className="text-stone-400">Email:</span>
-            <span className="text-white">loomloft2026@gmail.com</span>
-          </div>
-          <div className="flex justify-between font-mono text-[10px]">
-            <span className="text-stone-400">Password:</span>
-            <span className="text-white">Admin@2026</span>
-          </div>
-        </div>
       </div>
     </div>
   );

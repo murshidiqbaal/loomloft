@@ -12,12 +12,12 @@ import BehindTheLoom from "@/components/social/BehindTheLoom";
 import InstagramGrid from "@/components/social/InstagramGrid";
 import CommunityUGC from "@/components/social/CommunityUGC";
 import CustomerReviews from "@/components/social/CustomerReviews";
-import { Sparkles, ArrowRight, Compass, ShieldCheck, Award, Eye, Heart } from "lucide-react";
-import { formatPrice } from "@/lib/utils";
+import { resolveImageUrl } from "@/lib/storage/url-resolver";
+import { Sparkles, ArrowRight, Compass, ShoppingBag } from "lucide-react";
 
 export default function HomePage() {
   const { products, collections } = useStore();
-  const [newArrivalCategory, setNewArrivalCategory] = useState<string>("All");
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
 
   // Track completion of the 3D scroll hero animation
   const [heroAnimCompleted, setHeroAnimCompleted] = useState<boolean>(false);
@@ -31,7 +31,6 @@ export default function HomePage() {
         return;
       }
       const rect = heroTrack.getBoundingClientRect();
-      // True only once the bottom of the hero track reaches the viewport (animation completed)
       setScrolledPastHero(rect.bottom <= window.innerHeight + 80);
     };
 
@@ -47,40 +46,41 @@ export default function HomePage() {
 
   const isHeroCompleted = heroAnimCompleted || scrolledPastHero;
 
-  const newArrivalCategories = ["All", "Sarees", "Nightwear & Loungewear", "Women", "Festive", "Handloom"];
+  const categories = ["All", "Sarees", "Nightwear & Loungewear", "Women", "Festive", "Handloom"];
 
-  const filteredNewArrivals = products.filter((p) => {
-    if (newArrivalCategory === "All") return true;
-    if (newArrivalCategory === "Sarees") {
+  const filteredProducts = products.filter((p) => {
+    if (selectedCategory === "All") return true;
+    if (selectedCategory === "Sarees") {
       return (
         p.tags?.some((t) => t.toLowerCase().includes("saree")) ||
         p.name.toLowerCase().includes("saree")
       );
     }
-    if (newArrivalCategory === "Nightwear & Loungewear") {
+    if (selectedCategory === "Nightwear & Loungewear") {
       return (
         p.tags?.some((t) => t.toLowerCase().includes("night") || t.toLowerCase().includes("lounge")) ||
         p.name.toLowerCase().includes("nighty") ||
         p.name.toLowerCase().includes("slip")
       );
     }
-    return p.category.toLowerCase() === newArrivalCategory.toLowerCase();
+    return p.category.toLowerCase() === selectedCategory.toLowerCase();
   });
 
-  const featuredCollection = collections[0]; // The Heritage Series
+  const bestSellers = products.filter((p) => p.isBestSeller || p.isFeatured);
+  const featuredCollection = collections[0];
 
   return (
     <div className="flex flex-col min-h-screen">
-      {/* 2. Cinematic 3D Storytelling Experience */}
+      {/* 1. Landing Page Scroll Hero (Preserved Untouched) */}
       <div className="relative z-20">
         <Hero3D onAnimationComplete={setHeroAnimCompleted} />
       </div>
 
       {/* ============================================================
-          ATELIER STOREFRONT: GLASSMORPHISM WITH CLEAN BACKGROUND IMAGE
+          SHOPIFY-STYLE PRODUCT-FIRST STOREFRONT (CURRENT THEME + BG)
           ============================================================ */}
       <div className="relative w-full overflow-hidden bg-[#020b06] text-white">
-        {/* Clean Luxury Indian Silk Background Image Layer - ONLY SHOWN AFTER LANDING PAGE ANIMATION COMPLETED */}
+        {/* Fixed Silk Background + Ambient Glowing Orbs (Preserved) */}
         <div
           className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 ease-out ${
             isHeroCompleted ? "opacity-100" : "opacity-0"
@@ -95,112 +95,220 @@ export default function HomePage() {
             priority
             className="object-cover object-center opacity-45 brightness-90 scale-105"
           />
-          {/* Subtle Ambient Vignette & Glowing Glass Orbs */}
           <div className="absolute inset-0 bg-gradient-to-b from-[#020b06]/95 via-[#03130b]/75 to-[#020b06]/95" />
           <div className="absolute top-1/4 left-1/5 w-[500px] h-[500px] bg-emerald-600/15 rounded-full blur-[140px] animate-orb-1" />
           <div className="absolute bottom-1/3 right-1/4 w-[550px] h-[550px] bg-[#e5a110]/12 rounded-full blur-[160px] animate-orb-2" />
         </div>
 
         <div className="relative z-10">
-          {/* TRANSITION BRIDGE: FASHION FILM -> FASHION STORE */}
-          <section
-            id="loom-store-start"
-            className="relative pt-24 pb-20 overflow-hidden text-center"
-          >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-              <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full glass-pill-gold text-[#f5b92e] text-[11px] font-serif uppercase tracking-[0.25em] mb-4 shadow-lg backdrop-blur-md">
-                <Sparkles className="w-3.5 h-3.5 text-[#f5b92e]" />
-                <span>Curated Female Atelier</span>
+          {/* SECTION 1: PRIORITY PRODUCT CATALOGUE (SHOPIFY GRID) */}
+          <section id="loom-store-start" className="pt-12 pb-10 sm:pt-16 sm:pb-14">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              {/* Compact Storefront Header + Category Pills */}
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-white/10">
+                <div>
+                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full glass-pill-gold text-[#f5b92e] text-[10px] font-serif uppercase tracking-[0.22em] mb-2">
+                    <Sparkles className="w-3 h-3 text-[#f5b92e]" />
+                    <span>Shop Curated Weaves</span>
+                  </div>
+                  <h2 className="font-serif text-2xl sm:text-4xl font-bold uppercase tracking-[0.12em] text-white">
+                    FEATURED PRODUCTS
+                  </h2>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`px-3 py-1.5 rounded-lg text-[11px] font-serif uppercase tracking-wider transition-all cursor-pointer ${
+                        selectedCategory === cat
+                          ? "bg-gradient-to-r from-[#e5a110] to-[#f5b92e] text-[#04160d] font-bold shadow"
+                          : "glass-pill text-stone-300 hover:text-white"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                  <Link
+                    href="/products"
+                    className="ml-1 px-3 py-1.5 text-[11px] font-serif uppercase tracking-wider text-[#f5b92e] hover:text-white flex items-center gap-1"
+                  >
+                    <span>View All</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
               </div>
 
-              <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl font-light uppercase tracking-[0.16em] text-white leading-tight drop-shadow-[0_2px_15px_rgba(0,0,0,0.8)]">
-                NEW COLLECTION
-              </h2>
+              {/* High-Density Shopify Product Grid */}
+              {filteredProducts.length > 0 ? (
+                <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+                  {filteredProducts.slice(0, 10).map((product, idx) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      priority={idx < 4}
+                      variant="glass"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-8 glass-panel rounded-2xl p-10 text-center border border-[#e5a110]/25">
+                  <ShoppingBag className="w-8 h-8 text-[#f5b92e] mx-auto mb-3 opacity-80" />
+                  <h3 className="font-serif text-lg font-bold text-white">
+                    No Products Listed Yet
+                  </h3>
+                  <p className="text-xs text-stone-400 mt-1 max-w-md mx-auto">
+                    Our master weavers are preparing new handloom sarees, silk nightwear, and curated weaves. Explore our collections in the meantime.
+                  </p>
+                  {collections.length > 0 && (
+                    <Link
+                      href="/collections"
+                      className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#e5a110] to-[#f5b92e] text-[#04160d] text-xs font-serif font-bold uppercase tracking-wider rounded-xl"
+                    >
+                      <span>Explore Collections</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  )}
+                </div>
+              )}
 
-              <div className="h-[1px] w-28 bg-gradient-to-r from-transparent via-[#f5b92e] to-transparent mx-auto my-5 shadow-[0_0_8px_#f5b92e]" />
-
-              <p className="max-w-2xl mx-auto text-stone-300 font-sans text-xs sm:text-sm tracking-wider leading-relaxed">
-                The golden thread continues into our latest drops — Handwoven Banarasi &amp; Kanjivaram Sarees, Pure Mulberry Silk Nighties &amp; Heirloom Loungewear designed for grace and comfort.
-              </p>
+              {filteredProducts.length > 10 && (
+                <div className="text-center mt-8">
+                  <Link
+                    href="/products"
+                    className="btn-loom inline-flex items-center space-x-2 px-7 py-3 glass-panel hover:bg-[#072618] text-[#f5b92e] border border-[#e5a110]/35 rounded-xl text-xs font-serif uppercase tracking-widest font-semibold transition-all"
+                  >
+                    <span>Shop All {filteredProducts.length} Products</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              )}
             </div>
           </section>
 
-          {/* 3. Featured Collection Spotlight: The Heritage Series */}
-          {featuredCollection && (
-            <section className="py-20 sm:py-28 relative overflow-hidden">
+          {/* SECTION 2: BEST SELLERS & SIGNATURE PIECES */}
+          {bestSellers.length > 0 && (
+            <section className="py-10 sm:py-12 border-t border-white/5">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="glass-panel rounded-3xl p-6 sm:p-10 lg:p-12 border border-[#e5a110]/35 shadow-[0_25px_60px_rgba(0,0,0,0.7)] backdrop-blur-2xl">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                    {/* Left Editorial Image Banner */}
-                    <div className="lg:col-span-7 relative aspect-[4/3] sm:aspect-[16/10] rounded-3xl overflow-hidden shadow-2xl bg-stone-900 border border-[#e5a110]/30 group">
+                <div className="flex items-end justify-between mb-6">
+                  <div>
+                    <span className="text-[10px] font-serif uppercase tracking-[0.22em] text-[#f5b92e]">
+                      Most Loved Weaves
+                    </span>
+                    <h2 className="font-serif text-xl sm:text-3xl font-bold uppercase tracking-[0.12em] text-white mt-0.5">
+                      BEST SELLERS
+                    </h2>
+                  </div>
+                  <Link
+                    href="/products?filter=new"
+                    className="text-xs font-serif uppercase tracking-wider text-[#f5b92e] hover:text-white flex items-center gap-1"
+                  >
+                    <span>Shop All</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+                  {bestSellers.slice(0, 5).map((product) => (
+                    <ProductCard key={product.id} product={product} variant="glass" />
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* SECTION 3: COMPACT SHOP BY COLLECTION GRID */}
+          {collections.length > 0 && (
+            <section className="py-10 sm:py-14 border-t border-white/5">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex items-end justify-between mb-6">
+                  <div>
+                    <div className="inline-flex items-center space-x-1.5 text-[#f5b92e] text-[10px] font-serif uppercase tracking-[0.22em]">
+                      <Compass className="w-3.5 h-3.5" />
+                      <span>Curated Guilds</span>
+                    </div>
+                    <h2 className="font-serif text-xl sm:text-3xl font-bold uppercase tracking-[0.12em] text-white mt-0.5">
+                      SHOP BY COLLECTION
+                    </h2>
+                  </div>
+                  <Link
+                    href="/collections"
+                    className="text-xs font-serif uppercase tracking-wider text-[#f5b92e] hover:text-white flex items-center gap-1"
+                  >
+                    <span>All Collections</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                  {collections.slice(0, 4).map((col) => (
+                    <Link
+                      key={col.id}
+                      href={`/collections/${col.slug}`}
+                      className="group relative rounded-2xl overflow-hidden aspect-[4/5] bg-stone-900 border border-[#e5a110]/25 hover:border-[#f5b92e]/60 glass-card transition-all"
+                    >
                       <Image
-                        src={featuredCollection.image}
+                        src={resolveImageUrl(col.image)}
+                        alt={col.title}
+                        fill
+                        sizes="(max-width: 640px) 50vw, 25vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                      <div className="absolute bottom-3.5 left-3.5 right-3.5">
+                        <span className="text-[9px] font-serif uppercase tracking-widest text-[#f5b92e]">
+                          {col.tag}
+                        </span>
+                        <h3 className="font-serif text-sm sm:text-base font-bold text-white mt-0.5 line-clamp-1">
+                          {col.title}
+                        </h3>
+                        <p className="text-[10px] text-stone-300 mt-0.5">
+                          {col.itemCount} Weaves →
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* SECTION 4: COMPACT FEATURED EDITION SPOTLIGHT */}
+          {featuredCollection && (
+            <section className="py-10 sm:py-14">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="glass-panel rounded-2xl p-5 sm:p-8 border border-[#e5a110]/30">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div className="lg:col-span-5 relative aspect-[16/10] rounded-xl overflow-hidden bg-stone-900 border border-[#e5a110]/25">
+                      <Image
+                        src={resolveImageUrl(featuredCollection.image)}
                         alt={featuredCollection.title}
                         fill
-                        priority
-                        className="object-cover group-hover:scale-105 transition-transform duration-700"
+                        className="object-cover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                      <div className="absolute top-6 left-6">
-                        <span className="px-3.5 py-1.5 glass-pill-gold text-[#f5b92e] text-[10px] font-serif uppercase tracking-[0.25em] rounded-full font-semibold shadow-lg">
-                          Featured Edition
-                        </span>
-                      </div>
-                      <div className="absolute bottom-6 left-6 right-6 text-white">
-                        <p className="text-xs font-serif uppercase tracking-[0.2em] text-[#f5b92e] drop-shadow-[0_0_8px_rgba(245,185,46,0.6)]">
-                          Master Weaver Guild Collection
-                        </p>
-                        <h3 className="font-serif text-2xl sm:text-4xl font-bold mt-1">
-                          {featuredCollection.title}
-                        </h3>
-                      </div>
                     </div>
-
-                    {/* Right Narrative & Direct CTA */}
-                    <div className="lg:col-span-5 space-y-6">
-                      <div className="inline-flex items-center space-x-2 text-[#f5b92e] text-xs font-serif uppercase tracking-[0.25em] px-3 py-1 rounded-full glass-pill-gold">
-                        <Sparkles className="w-3.5 h-3.5 text-[#e5a110]" />
-                        <span>Curated Masterpiece Drop</span>
-                      </div>
-
-                      <h2 className="font-serif text-3xl sm:text-4xl font-bold text-white leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-                        SACRED SILKS &amp; ROYAL COURT WEAVES
-                      </h2>
-
-                      <p className="text-sm text-stone-300 font-sans leading-relaxed">
-                        Centuries of royal Indian weaving traditions preserved in Kanjivaram silks, Banarasi brocades, and Chanderi gossamers. Each piece takes between 40 to 180 uninterrupted hours of manual loom work.
+                    <div className="lg:col-span-7 space-y-3">
+                      <span className="inline-block px-3 py-1 glass-pill-gold text-[#f5b92e] text-[10px] font-serif uppercase tracking-[0.2em] rounded-full">
+                        Featured Edition
+                      </span>
+                      <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white">
+                        {featuredCollection.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-stone-300 leading-relaxed max-w-2xl">
+                        {featuredCollection.description}
                       </p>
-
-                      <div className="grid grid-cols-2 gap-4 pt-2">
-                        <div className="p-4 rounded-2xl glass-card border border-white/10">
-                          <span className="text-xs text-stone-400 font-serif uppercase tracking-widest block">
-                            GI Tag Verified
-                          </span>
-                          <span className="font-serif text-base font-bold text-[#f5b92e] mt-1 block">
-                            100% Authentic
-                          </span>
-                        </div>
-                        <div className="p-4 rounded-2xl glass-card border border-white/10">
-                          <span className="text-xs text-stone-400 font-serif uppercase tracking-widest block">
-                            Weaver Families
-                          </span>
-                          <span className="font-serif text-base font-bold text-[#f5b92e] mt-1 block">
-                            450+ Guilds
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="pt-4 flex items-center space-x-4">
+                      <div className="pt-2 flex items-center gap-4">
                         <Link
                           href={`/collections/${featuredCollection.slug}`}
-                          className="btn-loom px-8 py-3.5 bg-gradient-to-r from-[#e5a110] to-[#f5b92e] text-[#04160d] text-xs font-serif uppercase tracking-widest font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(229,161,16,0.3)] flex items-center space-x-2 group"
+                          className="btn-loom px-6 py-2.5 bg-gradient-to-r from-[#e5a110] to-[#f5b92e] text-[#04160d] text-xs font-serif uppercase tracking-widest font-bold rounded-xl inline-flex items-center gap-2"
                         >
-                          <span>Explore Heritage Series</span>
-                          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                          <span>Shop Edition</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
                         <Link
                           href="/about"
-                          className="text-xs font-serif uppercase tracking-widest text-stone-300 hover:text-[#f5b92e] font-semibold underline underline-offset-4 transition-colors"
+                          className="text-xs font-serif uppercase tracking-wider text-stone-300 hover:text-[#f5b92e] underline underline-offset-4"
                         >
                           Our Guild Ethos
                         </Link>
@@ -212,183 +320,12 @@ export default function HomePage() {
             </section>
           )}
 
-          {/* 4. New Arrivals (Tabbed & Responsive Grid) */}
-          <section className="py-20 sm:py-28 relative">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
-                <div>
-                  <div className="inline-flex items-center space-x-2 text-[#f5b92e] text-xs font-serif uppercase tracking-[0.25em] mb-2 px-3 py-1 rounded-full glass-pill-gold">
-                    <Sparkles className="w-3.5 h-3.5 text-[#e5a110]" />
-                    <span>Fresh Off The Loom</span>
-                  </div>
-                  <h2 className="font-serif text-3xl sm:text-5xl font-bold uppercase tracking-[0.14em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
-                    NEW ARRIVALS
-                  </h2>
-                  <p className="mt-2 text-stone-300 font-sans text-xs sm:text-sm">
-                    Seasonal handloom drops released in limited editions directly from artisan pits.
-                  </p>
-                </div>
-
-                {/* Category Filter Tabs */}
-                <div className="mt-6 md:mt-0 flex flex-wrap gap-2">
-                  {newArrivalCategories.map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setNewArrivalCategory(cat)}
-                      className={`px-4 py-2 rounded-xl text-xs font-serif uppercase tracking-widest transition-all cursor-pointer ${
-                        newArrivalCategory === cat
-                          ? "bg-gradient-to-r from-[#e5a110] to-[#f5b92e] text-[#04160d] font-bold shadow-[0_0_15px_rgba(229,161,16,0.3)]"
-                          : "glass-pill text-stone-300 hover:text-white hover:border-white/20"
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Product Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {filteredNewArrivals.slice(0, 4).map((product) => (
-                  <ProductCard key={product.id} product={product} variant="glass" />
-                ))}
-              </div>
-
-              <div className="text-center mt-12">
-                <Link
-                  href="/products?filter=new"
-                  className="btn-loom inline-flex items-center space-x-2 px-8 py-3.5 glass-panel hover:bg-[#072618] text-[#f5b92e] hover:text-white border border-[#e5a110]/35 rounded-xl text-xs font-serif uppercase tracking-widest font-semibold transition-all shadow-lg"
-                >
-                  <span>View All New Arrivals ({filteredNewArrivals.length})</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-          </section>
-
-          {/* Story Behind The Thread */}
+          {/* SECTION 5: BRAND STORY & COMMUNITY */}
           <StoryBehindThread />
-
-          {/* 8. Collections Rail (Editorial Fashion Layout) */}
-          <section className="py-20 sm:py-28 relative">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
-                <div>
-                  <div className="inline-flex items-center space-x-2 text-[#f5b92e] text-xs font-serif uppercase tracking-[0.25em] mb-2 px-3 py-1 rounded-full glass-pill-gold">
-                    <Compass className="w-3.5 h-3.5 text-[#e5a110]" />
-                    <span>Editorial Showcases</span>
-                  </div>
-                  <h2 className="font-serif text-3xl sm:text-5xl font-bold uppercase tracking-[0.14em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
-                    COLLECTIONS
-                  </h2>
-                  <p className="mt-2 text-stone-300 font-sans text-xs sm:text-sm">
-                    Explore handloom fashion curated by guild technique and geography.
-                  </p>
-                </div>
-
-                <Link
-                  href="/collections"
-                  className="mt-6 md:mt-0 text-xs font-serif uppercase tracking-widest text-[#f5b92e] hover:text-white font-semibold flex items-center space-x-1.5 transition-colors"
-                >
-                  <span>All 8 Weave Categories</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-
-              {/* Editorial Grid: 1 Large + 3 Medium Cards */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                {/* Large Card */}
-                {collections[0] && (
-                  <Link
-                    href={`/collections/${collections[0].slug}`}
-                    className="lg:col-span-6 group relative rounded-3xl overflow-hidden aspect-[4/3] lg:aspect-auto min-h-[440px] bg-stone-900 block shadow-2xl border border-[#e5a110]/35 glass-panel"
-                  >
-                    <Image
-                      src={collections[0].image}
-                      alt={collections[0].title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
-                    <div className="absolute top-6 left-6">
-                      <span className="px-3.5 py-1.5 glass-pill-gold text-[#f5b92e] text-[10px] font-serif uppercase tracking-widest rounded-full font-semibold shadow-md">
-                        {collections[0].tag}
-                      </span>
-                    </div>
-                    <div className="absolute bottom-6 left-6 right-6 text-white">
-                      <span className="text-xs font-serif uppercase tracking-widest text-[#f5b92e] drop-shadow-[0_0_6px_rgba(245,185,46,0.6)]">
-                        {collections[0].subtitle}
-                      </span>
-                      <h3 className="font-serif text-2xl sm:text-3xl font-bold mt-1">
-                        {collections[0].title}
-                      </h3>
-                      <p className="text-xs text-stone-300 font-sans mt-2 line-clamp-2 max-w-md">
-                        {collections[0].description}
-                      </p>
-                      <div className="mt-4 flex items-center space-x-2 text-xs font-serif uppercase tracking-widest text-[#e5a110] group-hover:text-white transition-colors">
-                        <span>Explore Edition ({collections[0].itemCount} Weaves)</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </div>
-                  </Link>
-                )}
-
-                {/* 3 Smaller Stacked Cards */}
-                <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4">
-                  {collections.slice(1, 4).map((col) => (
-                    <Link
-                      key={col.id}
-                      href={`/collections/${col.slug}`}
-                      className="group relative rounded-2xl overflow-hidden glass-card flex flex-col lg:flex-row items-center p-4 border border-[#e5a110]/20 hover:border-[#f5b92e]/60 hover:shadow-2xl transition-all"
-                    >
-                      <div className="relative w-full lg:w-44 aspect-video lg:aspect-square rounded-xl overflow-hidden shrink-0 bg-stone-900 border border-white/10">
-                        <Image
-                          src={col.image}
-                          alt={col.title}
-                          fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      </div>
-                      <div className="p-4 lg:p-6 flex-1 flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-center justify-between text-[11px] text-stone-400 font-serif mb-1">
-                            <span className="uppercase tracking-widest text-[#f5b92e] font-semibold">
-                              {col.tag}
-                            </span>
-                            <span>{col.itemCount} Garments</span>
-                          </div>
-                          <h4 className="font-serif text-lg font-bold text-white group-hover:text-[#f5b92e] transition-colors">
-                            {col.title}
-                          </h4>
-                          <p className="text-xs text-stone-300 mt-1 line-clamp-1 font-sans">
-                            {col.subtitle}
-                          </p>
-                        </div>
-                        <div className="mt-3 flex items-center space-x-1 text-xs font-serif uppercase tracking-wider text-[#f5b92e] font-bold">
-                          <span>View Collection</span>
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 9. Style / Product Quiz */}
           <StyleFinderQuiz />
-
-          {/* 10. LoomLoft Community / UGC */}
           <CommunityUGC />
-
-          {/* 11. YouTube / Behind The Loom */}
           <BehindTheLoom />
-
-          {/* 12. Instagram ("FOLLOW THE LOOM") */}
           <InstagramGrid />
-
-          {/* 13. Customer Reviews */}
           <CustomerReviews />
         </div>
       </div>

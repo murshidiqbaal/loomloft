@@ -288,7 +288,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const cartShipping = cartSubtotal >= freeShippingThreshold || cartSubtotal === 0 ? 0 : 250;
   const cartTotal = Math.max(0, cartSubtotal - cartDiscount + cartShipping);
 
-  // Admin Methods (Client-Side Authentication with loomloft2026@gmail.com & Admin@2026)
+  // Admin Methods (Client-Side Authentication)
   const adminLogin = (emailOrPassword: string, pass?: string) => {
     let email = "";
     let password = "";
@@ -297,13 +297,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       email = emailOrPassword.trim().toLowerCase();
       password = pass.trim();
     } else {
-      // If single argument, treat as password or passkey
       password = emailOrPassword.trim();
       email = "loomloft2026@gmail.com";
     }
 
-    const isEmailValid = !email || email === "loomloft2026@gmail.com";
-    const isPassValid = password === "Admin@2026" || password === "loomloft2026" || password === "admin";
+    const isEmailValid = email === "loomloft2026@gmail.com";
+    const isPassValid = password === "Loomloft@2026";
 
     if (isEmailValid && isPassValid) {
       setIsAdmin(true);
@@ -316,11 +315,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return true;
     }
 
-    if (!isEmailValid) {
-      showToast("Invalid email. Please use loomloft2026@gmail.com", "error");
-    } else {
-      showToast("Invalid password. Please use Admin@2026", "error");
-    }
+    showToast("Invalid admin credentials.", "error");
     return false;
   };
 
