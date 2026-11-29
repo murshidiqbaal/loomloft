@@ -34,6 +34,13 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/storage/v1/object/public/**",
       },
+      // Neon Object Storage S3-compatible URLs
+      {
+        protocol: "https",
+        hostname: "*.neon.tech",
+        port: "",
+        pathname: "/**",
+      },
     ],
     formats: ["image/avif", "image/webp"],
   },

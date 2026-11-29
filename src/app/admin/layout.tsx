@@ -15,6 +15,7 @@ import {
   Star,
   Sliders,
   Settings,
+  HardDrive,
   ShieldCheck,
   LogOut,
   ExternalLink,
@@ -109,6 +110,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { label: "Customers", href: "/admin/customers", icon: Users },
     { label: "Patron Reviews", href: "/admin/reviews", icon: Star },
     { label: "Homepage CMS", href: "/admin/homepage", icon: Sliders },
+    { label: "Storage & Media", href: "/admin/storage", icon: HardDrive },
     { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
     { label: "Store Settings", href: "/admin/settings", icon: Settings },
   ];

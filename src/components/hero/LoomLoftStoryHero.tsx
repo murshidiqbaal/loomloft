@@ -113,7 +113,7 @@ export default function LoomLoftStoryHero({ onAnimationComplete }: LoomLoftStory
         }
         const img = new window.Image();
         const paddedIndex = String(frameNum).padStart(3, "0");
-        img.src = `/animate/ezgif-frame-${paddedIndex}.jpg`;
+        img.src = `/animate/ezgif-frame-${paddedIndex}.png`;
 
         img.onload = () => {
           if (!isCancelled) {

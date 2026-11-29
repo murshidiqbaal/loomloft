@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/supabase/admin";
-import { deleteStorageFile, isValidStoragePath } from "@/lib/supabase/storage";
+import {
+  deleteImage,
+  isValidObjectKey,
+  validateProvider,
+  type StorageProvider,
+} from "@/lib/storage";
 
 export async function POST(req: NextRequest) {
   try {
-    // ── 1. Verify admin authentication ──────────────────────────────────────
     const session = await verifyAdminSession();
     if (!session.isAdmin) {
       return NextResponse.json(
@@ -13,34 +17,57 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ── 2. Parse request body ───────────────────────────────────────────────
     const body = await req.json();
-    const { storagePath }: { storagePath: string } = body;
+    const {
+      provider = "supabase",
+      objectKey,
+      storagePath,
+      assetId,
+      assetTable,
+    }: {
+      provider?: string;
+      objectKey?: string;
+      storagePath?: string;
+      assetId?: string;
+      assetTable?: "product_images" | "media_assets";
+    } = body;
 
-    if (!storagePath || typeof storagePath !== "string") {
+    const targetKey = objectKey || storagePath;
+    if (!targetKey || typeof targetKey !== "string") {
       return NextResponse.json(
-        { success: false, error: "storagePath is required." },
+        { success: false, error: "objectKey (or storagePath) is required." },
         { status: 400 }
       );
     }
 
-    // ── 3. Validate path prefix (security guard) ────────────────────────────
-    if (!isValidStoragePath(storagePath)) {
+    if (!validateProvider(provider)) {
       return NextResponse.json(
-        {
-          success: false,
-          error: `Invalid storage path. Must start with a known folder (products/, categories/, etc.).`,
-        },
+        { success: false, error: `Invalid provider: "${provider}".` },
         { status: 400 }
       );
     }
 
-    // ── 4. Delete from Supabase Storage ────────────────────────────────────
-    await deleteStorageFile(storagePath);
+    if (!isValidObjectKey(targetKey)) {
+      return NextResponse.json(
+        { success: false, error: "Invalid object key path." },
+        { status: 400 }
+      );
+    }
 
-    return NextResponse.json({ success: true, deleted: storagePath });
+    await deleteImage({
+      provider: provider as StorageProvider,
+      objectKey: targetKey,
+      assetId,
+      assetTable,
+    });
+
+    return NextResponse.json({
+      success: true,
+      provider,
+      deleted: targetKey,
+    });
   } catch (error: unknown) {
-    console.error("[Supabase Delete] Error:", error);
+    console.error("[Dual Storage Delete] Error:", error);
     return NextResponse.json(
       {
         success: false,

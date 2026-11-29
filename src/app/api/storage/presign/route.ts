@@ -1,18 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/supabase/admin";
 import {
-  generatePresignedUploadUrl,
-  generateStoragePath,
-  validateFileType,
-  type StorageFolder,
-  type AllowedMimeType,
-} from "@/lib/supabase/storage";
+  createPresignedUploadForDestination,
+  MAX_FILE_SIZE_BYTES,
+  validateAssetType,
+  validateDestination,
+  validateFileSize,
+  validateMimeType,
+  type AssetType,
+  type StorageDestination,
+} from "@/lib/storage";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+const FOLDER_TO_ASSET_TYPE: Record<string, AssetType> = {
+  products: "product",
+  product: "product",
+  categories: "general",
+  collections: "collection",
+  collection: "collection",
+  banners: "banner",
+  banner: "banner",
+  logos: "logo",
+  logo: "logo",
+  homepage: "homepage",
+  promotional: "promotional",
+  general: "general",
+};
 
 export async function POST(req: NextRequest) {
   try {
-    // ── 1. Verify admin authentication ──────────────────────────────────────
     const session = await verifyAdminSession();
     if (!session.isAdmin) {
       return NextResponse.json(
@@ -21,22 +36,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ── 2. Parse request body ───────────────────────────────────────────────
     const body = await req.json();
     const {
       contentType,
-      folder = "products",
+      assetType: rawAssetType,
+      folder,
       entityId,
       fileSizeHint,
+      destination = "auto",
+      batchOffset,
     }: {
       contentType: string;
-      folder?: StorageFolder;
+      assetType?: string;
+      folder?: string;
       entityId?: string;
       fileSizeHint?: number;
+      destination?: string;
+      batchOffset?: { supabasePlanned: number; neonPlanned: number };
     } = body;
 
-    // ── 3. Validate contentType ─────────────────────────────────────────────
-    if (!contentType || !validateFileType(contentType)) {
+    if (!contentType || !validateMimeType(contentType)) {
       return NextResponse.json(
         {
           success: false,
@@ -46,48 +65,49 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ── 4. Validate file size hint ──────────────────────────────────────────
-    if (fileSizeHint !== undefined && fileSizeHint > MAX_FILE_SIZE) {
+    if (fileSizeHint !== undefined && !validateFileSize(fileSizeHint)) {
       return NextResponse.json(
         {
           success: false,
-          error: `File size ${(fileSizeHint / 1024 / 1024).toFixed(1)} MB exceeds the 10 MB limit.`,
+          error: `File size exceeds the ${MAX_FILE_SIZE_BYTES / 1024 / 1024} MB limit.`,
         },
         { status: 400 }
       );
     }
 
-    // ── 5. Validate folder ──────────────────────────────────────────────────
-    const allowedFolders: StorageFolder[] = [
-      "products",
-      "categories",
-      "collections",
-      "banners",
-      "general",
-    ];
-    if (!allowedFolders.includes(folder)) {
+    if (!validateDestination(destination)) {
       return NextResponse.json(
-        { success: false, error: `Invalid folder: "${folder}".` },
+        { success: false, error: `Invalid storage destination: "${destination}".` },
         { status: 400 }
       );
     }
 
-    // ── 6. Generate unique storage path ─────────────────────────────────────
-    const storagePath = generateStoragePath(folder, contentType as AllowedMimeType, entityId);
+    const mappedAssetType =
+      rawAssetType && validateAssetType(rawAssetType)
+        ? rawAssetType
+        : FOLDER_TO_ASSET_TYPE[folder || "products"] || "product";
 
-    // ── 7. Generate presigned URL (expires in 10 minutes) ───────────────────
-    const result = await generatePresignedUploadUrl(storagePath, 600);
+    const result = await createPresignedUploadForDestination({
+      contentType,
+      assetType: mappedAssetType,
+      entityId,
+      destination: destination as StorageDestination,
+      batchOffset,
+    });
 
     return NextResponse.json({
       success: true,
+      provider: result.provider,
+      bucket: result.bucket,
+      objectKey: result.objectKey,
+      storagePath: result.objectKey,
       presignedUrl: result.presignedUrl,
-      storagePath: result.storagePath,
       publicUrl: result.publicUrl,
-      token: result.token,
+      token: "token" in result ? result.token : undefined,
       expiresIn: result.expiresIn,
     });
   } catch (error: unknown) {
-    console.error("[Supabase Presign] Error:", error);
+    console.error("[Dual Storage Presign] Error:", error);
     return NextResponse.json(
       {
         success: false,
