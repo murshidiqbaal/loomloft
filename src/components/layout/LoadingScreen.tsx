@@ -1,13 +1,20 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 
 export default function LoadingScreen() {
+  const pathname = usePathname();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (pathname === "/" && window.innerWidth < 768) {
+      setLoading(false);
+      return;
+    }
+
     // Lock background scroll during the 3-second loading phase
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -22,7 +29,7 @@ export default function LoadingScreen() {
       clearTimeout(timer);
       document.body.style.overflow = originalOverflow;
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <AnimatePresence mode="wait">
@@ -34,7 +41,9 @@ export default function LoadingScreen() {
             opacity: 0,
             transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
           }}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#04160d] select-none pointer-events-auto"
+          className={`${
+            pathname === "/" ? "hidden md:flex" : "flex"
+          } fixed inset-0 z-[9999] items-center justify-center bg-[#04160d] select-none pointer-events-auto`}
         >
           {/* Subtle warm golden ambient aura behind the logo */}
           <motion.div

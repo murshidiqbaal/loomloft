@@ -172,7 +172,16 @@ export default function LoomLoftStoryHero({ onAnimationComplete }: LoomLoftStory
 
     handleResize();
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onBpChange = () => {
+      handleResize();
+      ScrollTrigger.refresh();
+    };
+    mq.addEventListener("change", onBpChange);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      mq.removeEventListener("change", onBpChange);
+    };
   }, [drawFrame]);
 
   // GSAP ScrollTrigger Master Scrubbing
