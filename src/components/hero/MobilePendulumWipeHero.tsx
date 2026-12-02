@@ -88,7 +88,7 @@ export const MOBILE_HERO_SLIDES: MobileHeroSlide[] = [
 const MAX_ANGLE_DEG = 38;
 const HOLD_DURATION_SEC = 1.2;
 const SWING_DURATION_SEC = 1.1;
-const PIVOT_Y_PX = 64;
+const PIVOT_Y_PX = 126;
 
 interface MobilePendulumWipeHeroProps {
   onAnimationComplete?: (completed: boolean) => void;
@@ -323,44 +323,12 @@ export default function MobilePendulumWipeHero({
       style={{
         backgroundColor: slide.bg,
         color: slide.textColor,
-        paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)",
+        paddingTop: "calc(env(safe-area-inset-top, 0px) + 76px)",
         paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 20px)",
       }}
     >
-      {/* Top Bar */}
-      <div className="flex items-center justify-between z-10">
-        <div className="flex items-center gap-2">
-          <div className="relative w-6 h-8 shrink-0">
-            <Image
-              src="/logo.png"
-              alt="LoomLoft"
-              width={301}
-              height={514}
-              priority
-              className="w-full h-full object-contain"
-            />
-          </div>
-          <span className="font-serif text-xs font-bold tracking-[0.22em] uppercase">
-            LOOM LOFT
-          </span>
-        </div>
-
-        <Link
-          href={slide.ctaHref}
-          onClick={(e) => {
-            if (slide.ctaHref.startsWith("#")) {
-              e.preventDefault();
-              scrollToStore();
-            }
-          }}
-          className="px-3.5 py-1.5 rounded-full bg-[#09120E] text-[#F3E8D2] text-[10px] font-sans font-semibold uppercase tracking-wider shadow"
-        >
-          Let&apos;s talk
-        </Link>
-      </div>
-
-      {/* Category Pill Nav */}
-      <div className="mt-2 flex items-center justify-center z-10">
+      {/* Category Pill Nav (below global Navbar) */}
+      <div className="flex items-center justify-center z-10">
         <div className="flex items-center gap-1 p-1 rounded-full bg-[#09120E]/90 max-w-full overflow-x-auto no-scrollbar">
           {MOBILE_HERO_SLIDES.map((tab, idx) => {
             const active = idx === currentIdx;
@@ -460,7 +428,7 @@ export default function MobilePendulumWipeHero({
           className="absolute left-1/2 z-30 pointer-events-none will-change-transform"
           style={{
             top: `${PIVOT_Y_PX}px`,
-            height: "78dvh",
+            height: "70dvh",
             width: "2px",
             transformOrigin: "top center",
             transform: `translate3d(-50%, 0, 0) rotate(${MAX_ANGLE_DEG}deg)`,
