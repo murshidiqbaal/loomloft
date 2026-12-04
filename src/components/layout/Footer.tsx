@@ -18,8 +18,25 @@ export default function Footer() {
   const clickCountRef = useRef(0);
   const clickTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const handleLogoClick = () => {
-    // Standard logo click
+  const handleLogoClick = (e: React.MouseEvent) => {
+    clickCountRef.current += 1;
+
+    if (clickTimerRef.current) {
+      clearTimeout(clickTimerRef.current);
+    }
+
+    if (e.detail === 3 || clickCountRef.current >= 3) {
+      e.preventDefault();
+      e.stopPropagation();
+      clickCountRef.current = 0;
+      showToast("Opening Admin Console...", "info");
+      router.push("/admin");
+      return;
+    }
+
+    clickTimerRef.current = setTimeout(() => {
+      clickCountRef.current = 0;
+    }, 1200);
   };
 
   const handleSubscribe = (e: React.FormEvent) => {

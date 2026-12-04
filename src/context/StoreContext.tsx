@@ -1,18 +1,18 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
 import {
-  Product,
+  CMS_CONTENT,
   CollectionItem,
-  Review,
-  OrderItem,
-  INITIAL_PRODUCTS,
   INITIAL_COLLECTIONS,
-  INITIAL_REVIEWS,
-  INITIAL_ORDERS,
   INITIAL_COUPONS,
-  CMS_CONTENT
+  INITIAL_ORDERS,
+  INITIAL_PRODUCTS,
+  INITIAL_REVIEWS,
+  OrderItem,
+  Product,
+  Review
 } from "@/data/mockData";
+import React, { createContext, useContext, useEffect, useState } from "react";
 
 export interface CartItem {
   id: string; // unique cart line id: productId-size-color
@@ -98,7 +98,7 @@ interface StoreContextType {
   orders: OrderItem[];
   coupons: typeof INITIAL_COUPONS;
   cms: typeof CMS_CONTENT;
-  
+
   // Customer Account & Delivery Addresses
   customerProfile: CustomerProfile;
   savedAddresses: SavedAddress[];
@@ -116,6 +116,9 @@ interface StoreContextType {
   addProduct: (product: Omit<Product, "id">) => void;
   updateProduct: (id: string, updated: Partial<Product>) => void;
   deleteProduct: (id: string) => void;
+  addCollection: (collection: Omit<CollectionItem, "id">) => void;
+  updateCollection: (id: string, updated: Partial<CollectionItem>) => void;
+  deleteCollection: (id: string) => void;
   updateOrderStatus: (orderId: string, status: OrderItem["status"]) => void;
   addReview: (review: Omit<Review, "id" | "date">) => void;
   updateCms: (section: keyof typeof CMS_CONTENT, data: any) => void;
@@ -161,15 +164,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const isDeliveryProfileComplete = Boolean(
     customerProfile.fullName.trim().length >= 2 &&
-      customerProfile.email.trim().includes("@") &&
-      customerProfile.phone.replace(/\D/g, "").length >= 10 &&
-      savedAddresses.some(
-        (a) =>
-          a.addressLine1.trim().length >= 5 &&
-          a.city.trim().length >= 2 &&
-          a.state.trim().length >= 2 &&
-          a.pincode.trim().length >= 5
-      )
+    customerProfile.email.trim().includes("@") &&
+    customerProfile.phone.replace(/\D/g, "").length >= 10 &&
+    savedAddresses.some(
+      (a) =>
+        a.addressLine1.trim().length >= 5 &&
+        a.city.trim().length >= 2 &&
+        a.state.trim().length >= 2 &&
+        a.pincode.trim().length >= 5
+    )
   );
 
   // Initialize from LocalStorage if available
@@ -195,22 +198,53 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
       const savedAddr = localStorage.getItem("loomloft_customer_addresses");
       if (savedAddr) setSavedAddresses(JSON.parse(savedAddr));
+
+      const savedProducts = localStorage.getItem("loomloft_products");
+      if (savedProducts) setProducts(JSON.parse(savedProducts));
+
+      const savedCollections = localStorage.getItem("loomloft_collections");
+      if (savedCollections) setCollections(JSON.parse(savedCollections));
     } catch {
       // LocalStorage unavailable in SSR or private mode
     }
+
+    // Hydrate live catalog from Supabase PostgreSQL
+    fetch("/api/catalog/products")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && d.tablesReady && Array.isArray(d.products)) {
+          setProducts(d.products);
+          try {
+            localStorage.setItem("loomloft_products", JSON.stringify(d.products));
+          } catch { }
+        }
+      })
+      .catch(() => { });
+
+    fetch("/api/catalog/collections")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && d.tablesReady && Array.isArray(d.collections)) {
+          setCollections(d.collections);
+          try {
+            localStorage.setItem("loomloft_collections", JSON.stringify(d.collections));
+          } catch { }
+        }
+      })
+      .catch(() => { });
   }, []);
 
   // Save Cart & Wishlist
   useEffect(() => {
     try {
       localStorage.setItem("loomloft_cart", JSON.stringify(cart));
-    } catch {}
+    } catch { }
   }, [cart]);
 
   useEffect(() => {
     try {
       localStorage.setItem("loomloft_wishlist", JSON.stringify(wishlist));
-    } catch {}
+    } catch { }
   }, [wishlist]);
 
   const showToast = (message: string, type: "success" | "info" | "error" = "success") => {
@@ -306,7 +340,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const updated = [product, ...filtered].slice(0, 8);
       try {
         localStorage.setItem("loomloft_recent", JSON.stringify(updated));
-      } catch {}
+      } catch { }
       return updated;
     });
   };
@@ -366,7 +400,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       try {
         localStorage.setItem("loomloft_admin", "true");
         localStorage.setItem("loomloft_admin_email", "loomloft2026@gmail.com");
-      } catch {}
+      } catch { }
       showToast("Access Granted: Welcome Master Curator", "success");
       return true;
     }
@@ -381,27 +415,115 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.removeItem("loomloft_admin");
       localStorage.removeItem("loomloft_admin_email");
-    } catch {}
+    } catch { }
     showToast("Logged out of Admin Portal", "info");
   };
 
   const addProduct = (newProd: Omit<Product, "id">) => {
     const id = `prod-${Date.now()}`;
     const product: Product = { ...newProd, id };
-    setProducts((prev) => [product, ...prev]);
+    setProducts((prev) => {
+      const next = [product, ...prev];
+      try {
+        localStorage.setItem("loomloft_products", JSON.stringify(next));
+      } catch { }
+      return next;
+    });
+    fetch("/api/catalog/products", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(product),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d.success) {
+          showToast(d.error || "Saved locally (run catalog SQL for Supabase DB)", "info");
+        }
+      })
+      .catch(() => { });
     showToast(`Added product "${product.name}"`, "success");
   };
 
   const updateProduct = (id: string, updated: Partial<Product>) => {
-    setProducts((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...updated } : p))
-    );
+    setProducts((prev) => {
+      const next = prev.map((p) => (p.id === id ? { ...p, ...updated } : p));
+      try {
+        localStorage.setItem("loomloft_products", JSON.stringify(next));
+      } catch { }
+      return next;
+    });
+    fetch("/api/catalog/products", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, ...updated }),
+    }).catch(() => { });
     showToast("Product updated successfully", "success");
   };
 
   const deleteProduct = (id: string) => {
-    setProducts((prev) => prev.filter((p) => p.id !== id));
+    setProducts((prev) => {
+      const next = prev.filter((p) => p.id !== id);
+      try {
+        localStorage.setItem("loomloft_products", JSON.stringify(next));
+      } catch { }
+      return next;
+    });
+    fetch("/api/catalog/products", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    }).catch(() => { });
     showToast("Product deleted", "info");
+  };
+
+  const addCollection = (newCol: Omit<CollectionItem, "id">) => {
+    const id = `col-${Date.now()}`;
+    const collection: CollectionItem = { ...newCol, id };
+    setCollections((prev) => {
+      const next = [collection, ...prev];
+      try {
+        localStorage.setItem("loomloft_collections", JSON.stringify(next));
+      } catch { }
+      return next;
+    });
+    fetch("/api/catalog/collections", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(collection),
+    }).catch(() => { });
+    showToast(`Created collection "${collection.title}"`, "success");
+  };
+
+  const updateCollection = (id: string, updated: Partial<CollectionItem>) => {
+    setCollections((prev) => {
+      const next = prev.map((c) => (c.id === id ? { ...c, ...updated } : c));
+      try {
+        localStorage.setItem("loomloft_collections", JSON.stringify(next));
+      } catch { }
+      return next;
+    });
+    fetch("/api/catalog/collections", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, ...updated }),
+    }).catch(() => { });
+    showToast("Collection updated successfully", "success");
+  };
+
+  const deleteCollection = (id: string) => {
+    setCollections((prev) => {
+      const next = prev.filter((c) => c.id !== id);
+      try {
+        localStorage.setItem("loomloft_collections", JSON.stringify(next));
+      } catch { }
+      return next;
+    });
+    fetch("/api/catalog/collections", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    }).catch(() => { });
+    showToast("Collection deleted", "info");
   };
 
   const updateOrderStatus = (orderId: string, status: OrderItem["status"]) => {
@@ -437,12 +559,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setCustomerProfile(profile);
     try {
       localStorage.setItem("loomloft_customer_profile", JSON.stringify(profile));
-    } catch {}
+    } catch { }
     fetch("/api/account", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "upsert_profile", profile }),
-    }).catch(() => {});
+    }).catch(() => { });
     showToast("Account delivery details saved", "success");
   };
 
@@ -458,7 +580,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setSavedAddresses(next);
     try {
       localStorage.setItem("loomloft_customer_addresses", JSON.stringify(next));
-    } catch {}
+    } catch { }
     fetch("/api/account", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -467,7 +589,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         profile: customerProfile,
         address: newAddr,
       }),
-    }).catch(() => {});
+    }).catch(() => { });
     showToast("Delivery address added", "success");
     return newAddr;
   };
@@ -480,7 +602,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setSavedAddresses(filtered);
     try {
       localStorage.setItem("loomloft_customer_addresses", JSON.stringify(filtered));
-    } catch {}
+    } catch { }
     showToast("Address removed", "info");
   };
 
@@ -489,7 +611,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setSavedAddresses(next);
     try {
       localStorage.setItem("loomloft_customer_addresses", JSON.stringify(next));
-    } catch {}
+    } catch { }
     showToast("Default delivery address updated", "success");
   };
 
@@ -551,6 +673,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         addProduct,
         updateProduct,
         deleteProduct,
+        addCollection,
+        updateCollection,
+        deleteCollection,
         updateOrderStatus,
         addReview,
         updateCms,

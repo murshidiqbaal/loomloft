@@ -25,12 +25,44 @@ export default function Navbar() {
 
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
+  const clickCountRef = useRef(0);
+  const clickResetTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const singleClickTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   const handleLogoClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (pathname !== "/") {
-      router.push("/");
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    clickCountRef.current += 1;
+    const currentCount = clickCountRef.current;
+
+    if (clickResetTimerRef.current) {
+      clearTimeout(clickResetTimerRef.current);
+    }
+
+    if (e.detail === 3 || currentCount >= 3) {
+      if (singleClickTimerRef.current) {
+        clearTimeout(singleClickTimerRef.current);
+      }
+      clickCountRef.current = 0;
+      setMobileMenuOpen(false);
+      showToast("Opening Admin Console...", "info");
+      router.push("/admin");
+      return;
+    }
+
+    clickResetTimerRef.current = setTimeout(() => {
+      clickCountRef.current = 0;
+    }, 1200);
+
+    if (currentCount === 1) {
+      singleClickTimerRef.current = setTimeout(() => {
+        if (clickCountRef.current < 3) {
+          if (pathname !== "/") {
+            router.push("/");
+          } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        }
+      }, 450);
     }
   };
 
