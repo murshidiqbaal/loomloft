@@ -5,6 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
 import Hero3D from "@/components/hero/Hero3D";
+import SixMoodsSection from "@/components/sections/SixMoodsSection";
+import TryTheLookSection from "@/components/sections/TryTheLookSection";
+import PickASilkSection from "@/components/sections/PickASilkSection";
 import StoryBehindThread from "@/components/interactive/StoryBehindThread";
 import StyleFinderQuiz from "@/components/interactive/StyleFinderQuiz";
 import ProductCard from "@/components/products/ProductCard";
@@ -101,6 +104,15 @@ export default function HomePage() {
         </div>
 
         <div className="relative z-10">
+          {/* SECTION 01: SIX MOODS. TIMELESS DRAPES. */}
+          <SixMoodsSection />
+
+          {/* SECTION 02: TRY THE LOOK. */}
+          <TryTheLookSection />
+
+          {/* SECTION 03: PICK A SILK */}
+          <PickASilkSection />
+
           {/* SECTION 1: PRIORITY PRODUCT CATALOGUE (SHOPIFY GRID) */}
           <section id="loom-store-start" className="pt-12 pb-10 sm:pt-16 sm:pb-14">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

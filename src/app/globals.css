@@ -316,3 +316,12 @@ body {
   background: rgba(13, 56, 36, 0.45);
   backdrop-filter: blur(8px);
 }
+
+/* Hide scrollbar for horizontal mobile carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
