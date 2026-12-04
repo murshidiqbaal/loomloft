@@ -22,10 +22,30 @@ export interface CartItem {
   color: string;
 }
 
-interface ToastMessage {
+export interface ToastMessage {
   id: string;
   message: string;
   type: "success" | "info" | "error";
+}
+
+export interface CustomerProfile {
+  fullName: string;
+  email: string;
+  phone: string;
+}
+
+export interface SavedAddress {
+  id: string;
+  fullName: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  state: string;
+  pincode: string;
+  country: string;
+  addressType: "HOME" | "WORK" | "OTHER";
+  isDefault: boolean;
 }
 
 interface StoreContextType {
@@ -79,6 +99,15 @@ interface StoreContextType {
   coupons: typeof INITIAL_COUPONS;
   cms: typeof CMS_CONTENT;
   
+  // Customer Account & Delivery Addresses
+  customerProfile: CustomerProfile;
+  savedAddresses: SavedAddress[];
+  isDeliveryProfileComplete: boolean;
+  updateCustomerProfile: (profile: CustomerProfile) => void;
+  addCustomerAddress: (addr: Omit<SavedAddress, "id">) => SavedAddress;
+  deleteCustomerAddress: (id: string) => void;
+  setDefaultAddress: (id: string) => void;
+
   // Admin Methods
   isAdmin: boolean;
   adminEmail: string | null;
@@ -122,6 +151,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
 
+  // Customer Profile & Saved Addresses
+  const [customerProfile, setCustomerProfile] = useState<CustomerProfile>({
+    fullName: "",
+    email: "",
+    phone: "",
+  });
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+
+  const isDeliveryProfileComplete = Boolean(
+    customerProfile.fullName.trim().length >= 2 &&
+      customerProfile.email.trim().includes("@") &&
+      customerProfile.phone.replace(/\D/g, "").length >= 10 &&
+      savedAddresses.some(
+        (a) =>
+          a.addressLine1.trim().length >= 5 &&
+          a.city.trim().length >= 2 &&
+          a.state.trim().length >= 2 &&
+          a.pincode.trim().length >= 5
+      )
+  );
+
   // Initialize from LocalStorage if available
   useEffect(() => {
     try {
@@ -139,6 +189,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setIsAdmin(true);
         setAdminEmail(localStorage.getItem("loomloft_admin_email") || "loomloft2026@gmail.com");
       }
+
+      const savedProfile = localStorage.getItem("loomloft_customer_profile");
+      if (savedProfile) setCustomerProfile(JSON.parse(savedProfile));
+
+      const savedAddr = localStorage.getItem("loomloft_customer_addresses");
+      if (savedAddr) setSavedAddresses(JSON.parse(savedAddr));
     } catch {
       // LocalStorage unavailable in SSR or private mode
     }
@@ -377,6 +433,66 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     showToast("Homepage CMS updated successfully", "success");
   };
 
+  const updateCustomerProfile = (profile: CustomerProfile) => {
+    setCustomerProfile(profile);
+    try {
+      localStorage.setItem("loomloft_customer_profile", JSON.stringify(profile));
+    } catch {}
+    fetch("/api/account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "upsert_profile", profile }),
+    }).catch(() => {});
+    showToast("Account delivery details saved", "success");
+  };
+
+  const addCustomerAddress = (addr: Omit<SavedAddress, "id">): SavedAddress => {
+    const newAddr: SavedAddress = {
+      ...addr,
+      id: `addr-${Date.now()}`,
+      isDefault: savedAddresses.length === 0 ? true : addr.isDefault,
+    };
+    const next = newAddr.isDefault
+      ? [...savedAddresses.map((a) => ({ ...a, isDefault: false })), newAddr]
+      : [...savedAddresses, newAddr];
+    setSavedAddresses(next);
+    try {
+      localStorage.setItem("loomloft_customer_addresses", JSON.stringify(next));
+    } catch {}
+    fetch("/api/account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "add_address",
+        profile: customerProfile,
+        address: newAddr,
+      }),
+    }).catch(() => {});
+    showToast("Delivery address added", "success");
+    return newAddr;
+  };
+
+  const deleteCustomerAddress = (id: string) => {
+    const filtered = savedAddresses.filter((a) => a.id !== id);
+    if (filtered.length > 0 && !filtered.some((a) => a.isDefault)) {
+      filtered[0].isDefault = true;
+    }
+    setSavedAddresses(filtered);
+    try {
+      localStorage.setItem("loomloft_customer_addresses", JSON.stringify(filtered));
+    } catch {}
+    showToast("Address removed", "info");
+  };
+
+  const setDefaultAddress = (id: string) => {
+    const next = savedAddresses.map((a) => ({ ...a, isDefault: a.id === id }));
+    setSavedAddresses(next);
+    try {
+      localStorage.setItem("loomloft_customer_addresses", JSON.stringify(next));
+    } catch {}
+    showToast("Default delivery address updated", "success");
+  };
+
   const createOrder = (orderData: Omit<OrderItem, "id" | "orderNumber" | "date">) => {
     const newOrder: OrderItem = {
       ...orderData,
@@ -438,7 +554,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         updateOrderStatus,
         addReview,
         updateCms,
-        createOrder
+        createOrder,
+        customerProfile,
+        savedAddresses,
+        isDeliveryProfileComplete,
+        updateCustomerProfile,
+        addCustomerAddress,
+        deleteCustomerAddress,
+        setDefaultAddress
       }}
     >
       {children}

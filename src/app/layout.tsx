@@ -2,6 +2,7 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import CustomCursor from "@/components/layout/CustomCursor";
 import Footer from "@/components/layout/Footer";
 import LoadingScreen from "@/components/layout/LoadingScreen";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import Navbar from "@/components/layout/Navbar";
 import Toast from "@/components/layout/Toast";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
@@ -82,6 +83,9 @@ export default function RootLayout({
 
           {/* Multi-Column Brand Footer */}
           <Footer />
+
+          {/* Mobile-Only Auto-Hiding Bottom Navigation Bar */}
+          <MobileBottomNav />
 
           {/* Global Interactive Overlays */}
           <CartDrawer />

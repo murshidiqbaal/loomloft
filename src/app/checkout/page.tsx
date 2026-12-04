@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,42 +17,131 @@ import {
   ArrowRight,
   ArrowLeft,
   Lock,
-  Sparkles
+  Sparkles,
+  Plus,
+  AlertCircle,
+  MapPin,
 } from "lucide-react";
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, cartSubtotal, cartDiscount, cartShipping, cartTotal, appliedCoupon, createOrder, clearCart } = useStore();
+  const {
+    cart,
+    cartSubtotal,
+    cartDiscount,
+    cartShipping,
+    cartTotal,
+    appliedCoupon,
+    createOrder,
+    clearCart,
+    customerProfile,
+    savedAddresses,
+    isDeliveryProfileComplete,
+    updateCustomerProfile,
+    addCustomerAddress,
+    showToast,
+  } = useStore();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isProcessing, setIsProcessing] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<any | null>(null);
+  const [selectedAddressId, setSelectedAddressId] = useState<string>("");
+  const [addingNewAddress, setAddingNewAddress] = useState(false);
 
-  // Form Fields
+  // Form Fields synced from Account Profile & Default Address
   const [contact, setContact] = useState({
-    name: "Rohan Singhal",
-    email: "rohan.singhal@example.com",
-    phone: "+91 98201 44512"
+    name: customerProfile.fullName || "",
+    email: customerProfile.email || "",
+    phone: customerProfile.phone || "",
   });
 
   const [address, setAddress] = useState({
-    street: "Flat 402, Sterling Greens, 100ft Road, Indiranagar",
-    city: "Bengaluru",
-    state: "Karnataka",
-    pincode: "560038"
+    street: "",
+    city: "",
+    state: "",
+    pincode: "",
   });
+
+  useEffect(() => {
+    setContact((prev) => ({
+      name: prev.name || customerProfile.fullName || "",
+      email: prev.email || customerProfile.email || "",
+      phone: prev.phone || customerProfile.phone || "",
+    }));
+  }, [customerProfile]);
+
+  useEffect(() => {
+    if (savedAddresses.length > 0) {
+      const def =
+        savedAddresses.find((a) => a.id === selectedAddressId) ||
+        savedAddresses.find((a) => a.isDefault) ||
+        savedAddresses[0];
+      if (def) {
+        setSelectedAddressId(def.id);
+        setAddress({
+          street: `${def.addressLine1}${def.addressLine2 ? `, ${def.addressLine2}` : ""}`,
+          city: def.city,
+          state: def.state,
+          pincode: def.pincode,
+        });
+      }
+    }
+  }, [savedAddresses, selectedAddressId]);
 
   const [deliveryMethod, setDeliveryMethod] = useState<"standard" | "express">("standard");
   const [paymentMethod, setPaymentMethod] = useState<"COD" | "UPI_MANUAL" | "BANK_TRANSFER">("COD");
   const [isGift, setIsGift] = useState(false);
   const [giftNote, setGiftNote] = useState("");
 
+  const isCurrentFormValid = Boolean(
+    contact.name.trim().length >= 2 &&
+      contact.email.trim().includes("@") &&
+      contact.phone.replace(/\D/g, "").length >= 10 &&
+      address.street.trim().length >= 5 &&
+      address.city.trim().length >= 2 &&
+      address.state.trim().length >= 2 &&
+      address.pincode.trim().length >= 5
+  );
+
   const handleNextToPayment = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isCurrentFormValid) {
+      showToast("Please complete your full name, email, 10-digit phone number, and delivery address.", "error");
+      return;
+    }
+
+    // Save/update account profile and save address if none exists or adding new
+    updateCustomerProfile({
+      fullName: contact.name.trim(),
+      email: contact.email.trim(),
+      phone: contact.phone.trim(),
+    });
+
+    if (savedAddresses.length === 0 || addingNewAddress) {
+      const created = addCustomerAddress({
+        fullName: contact.name.trim(),
+        phone: contact.phone.trim(),
+        addressLine1: address.street.trim(),
+        city: address.city.trim(),
+        state: address.state.trim(),
+        pincode: address.pincode.trim(),
+        country: "India",
+        addressType: "HOME",
+        isDefault: savedAddresses.length === 0,
+      });
+      setSelectedAddressId(created.id);
+      setAddingNewAddress(false);
+    }
+
     setStep(2);
   };
 
   const handlePlaceOrder = async () => {
+    if (!isCurrentFormValid || !isDeliveryProfileComplete) {
+      showToast("Complete your phone number and delivery address in Account before placing an order.", "error");
+      setStep(1);
+      return;
+    }
     setIsProcessing(true);
 
     try {
@@ -281,12 +370,83 @@ export default function CheckoutPage() {
 
                 {/* Delivery Address */}
                 <div className="pt-6 border-t border-stone-200">
-                  <h2 className="font-serif text-xl font-bold uppercase tracking-wider text-[#072618] mb-1">
-                    2. Insured Shipping Address
-                  </h2>
-                  <p className="text-xs text-stone-500 font-sans mb-4">
-                    Deliveries are covered by full heritage transit insurance.
-                  </p>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div>
+                      <h2 className="font-serif text-xl font-bold uppercase tracking-wider text-[#072618]">
+                        2. Insured Shipping Address
+                      </h2>
+                      <p className="text-xs text-stone-500 font-sans">
+                        Select a saved address or add a new delivery address to place your order.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddingNewAddress((v) => !v);
+                        if (!addingNewAddress) {
+                          setAddress({ street: "", city: "", state: "", pincode: "" });
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#072618] text-[#f5b92e] text-[11px] font-serif uppercase tracking-wider font-bold cursor-pointer shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>{addingNewAddress ? "Use Saved" : "Add New Address"}</span>
+                    </button>
+                  </div>
+
+                  {!isDeliveryProfileComplete && (
+                    <div className="mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 flex items-start gap-2.5 text-xs text-amber-900">
+                      <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-semibold">
+                          Complete your phone number &amp; delivery address to place an order.
+                        </p>
+                        <p className="text-[11px] text-amber-800 mt-0.5">
+                          Fill in all fields below to save automatically, or{" "}
+                          <Link href="/account" className="underline font-semibold">
+                            update in My Account
+                          </Link>
+                          .
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {savedAddresses.length > 0 && !addingNewAddress && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                      {savedAddresses.map((addr) => {
+                        const isSelected = addr.id === selectedAddressId;
+                        return (
+                          <button
+                            key={addr.id}
+                            type="button"
+                            onClick={() => setSelectedAddressId(addr.id)}
+                            className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
+                              isSelected
+                                ? "border-[#072618] bg-emerald-50/50 ring-1 ring-[#072618]"
+                                : "border-stone-200 bg-stone-50 hover:border-stone-400"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-serif uppercase tracking-wider font-bold text-[#072618]">
+                                <MapPin className="w-3 h-3" /> {addr.addressType}
+                              </span>
+                              {addr.isDefault && (
+                                <span className="text-[9px] font-semibold text-emerald-700">
+                                  Default
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs font-bold text-stone-900">{addr.fullName}</p>
+                            <p className="text-[11px] text-stone-600 line-clamp-2 mt-0.5">
+                              {addr.addressLine1}, {addr.city}, {addr.state} — {addr.pincode}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
                   <div className="space-y-4">
                     <div>
                       <label className="block text-xs font-serif uppercase tracking-wider text-stone-700 mb-1">Street Address & Landmark</label>

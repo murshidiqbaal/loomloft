@@ -3,7 +3,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown } from "lucide-react";
-import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const TOTAL_FRAMES = 300;
@@ -237,20 +236,6 @@ export default function LoomLoftStoryHero({ onAnimationComplete }: LoomLoftStory
     return currentFrame >= startFrame && currentFrame <= endFrame;
   };
 
-  const cw = viewport.width || (typeof window !== "undefined" ? window.innerWidth : FRAME_WIDTH);
-  const ch = viewport.height || (typeof window !== "undefined" ? window.innerHeight : FRAME_HEIGHT);
-  const coverScale = Math.max(cw / FRAME_WIDTH, ch / FRAME_HEIGHT);
-  const drawW = FRAME_WIDTH * coverScale;
-  const drawH = FRAME_HEIGHT * coverScale;
-  const offsetX = (cw - drawW) / 2;
-  const offsetY = (ch - drawH) / 2;
-
-  // Exact coordinates matching the logo in the 1920x1080 canvas frame
-  const logoLeft = offsetX + 817 * coverScale;
-  const logoTop = offsetY + 194 * coverScale;
-  const logoWidth = 277 * coverScale;
-  const logoHeight = 473 * coverScale;
-
   return (
     <div
       ref={containerRef}
@@ -367,42 +352,6 @@ export default function LoomLoftStoryHero({ onAnimationComplete }: LoomLoftStory
             </p>
           </div>
         </div>
-
-        {/* CINEMATIC FULL BLACKOUT OVERLAY */}
-        <div
-          className="absolute inset-0 bg-[#000000] z-24 pointer-events-none transition-opacity duration-300"
-          style={{ opacity: Math.min(1, Math.max(0, (scrollProgress - 0.86) / 0.08)) }}
-        />
-
-        {/* REGAL BRAND LOGO OVERLAY PRECISELY ALIGNED OVER THE CANVAS EMBLEM */}
-        {scrollProgress >= 0.93 && (
-          <div
-            className="absolute inset-0 pointer-events-none z-25 overflow-hidden"
-            style={{
-              opacity: Math.min(1, Math.max(0, (scrollProgress - 0.93) / 0.05)),
-              transition: "opacity 0.2s ease-out",
-            }}
-          >
-            {/* Positioned exactly over the underlying canvas logo (zero shift/double image) */}
-            <div
-              className="absolute"
-              style={{
-                left: `${logoLeft}px`,
-                top: `${logoTop}px`,
-                width: `${logoWidth}px`,
-                height: `${logoHeight}px`,
-              }}
-            >
-              <Image
-                src="/logo.png"
-                alt="LoomLoft Official Logo"
-                fill
-                className="object-contain"
-                priority
-              />
-            </div>
-          </div>
-        )}
 
         {/* ULTRA-MINIMAL BOTTOM PROGRESS LINE */}
         <div

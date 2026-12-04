@@ -156,11 +156,11 @@ export default function ProductCard({
       </Link>
 
       {/* Compact Product Info */}
-      <div className="p-3 sm:p-3.5 flex flex-col justify-between flex-1 relative z-10">
+      <div className="p-2.5 sm:p-3 flex flex-col justify-between flex-1 relative z-10">
         <div>
-          <div className="flex items-center justify-between gap-2 mb-1">
+          <div className="flex items-center justify-between gap-1.5 mb-0.5">
             <span
-              className={`text-[9px] uppercase font-serif tracking-[0.16em] truncate ${
+              className={`text-[8px] sm:text-[9px] uppercase font-serif tracking-[0.14em] truncate ${
                 isGlass ? "text-[#f5b92e]/90" : "text-[#0d3824]"
               }`}
             >
@@ -191,7 +191,7 @@ export default function ProductCard({
 
           <Link href={`/products/${product.slug}`} className="block">
             <h3
-              className={`font-serif text-xs sm:text-sm font-semibold leading-snug line-clamp-1 transition-colors ${
+              className={`font-serif text-[11px] sm:text-xs font-semibold leading-snug line-clamp-1 transition-colors ${
                 isGlass
                   ? "text-white hover:text-[#f5b92e]"
                   : "text-stone-900 hover:text-[#072618]"
@@ -202,7 +202,7 @@ export default function ProductCard({
           </Link>
 
           <p
-            className={`text-[10px] mt-0.5 font-sans line-clamp-1 ${
+            className={`text-[9px] sm:text-[10px] mt-0.5 font-sans line-clamp-1 ${
               isGlass ? "text-stone-400" : "text-stone-600"
             }`}
           >
@@ -211,13 +211,13 @@ export default function ProductCard({
         </div>
 
         <div
-          className={`mt-2.5 pt-2 flex items-center justify-between border-t ${
+          className={`mt-2 pt-1.5 flex items-center justify-between border-t ${
             isGlass ? "border-white/10" : "border-[#efe8dc]"
           }`}
         >
-          <div className="flex items-baseline gap-1.5">
+          <div className="flex items-baseline gap-1">
             <span
-              className={`font-serif text-sm sm:text-base font-bold ${
+              className={`font-serif text-xs sm:text-sm font-bold ${
                 isGlass ? "text-[#f5b92e]" : "text-[#072618]"
               }`}
             >
