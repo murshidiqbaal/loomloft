@@ -42,6 +42,7 @@ export async function POST(req: NextRequest) {
       assetType: rawAssetType,
       folder,
       entityId,
+      productCategory,
       fileSizeHint,
       destination = "auto",
       batchOffset,
@@ -50,6 +51,7 @@ export async function POST(req: NextRequest) {
       assetType?: string;
       folder?: string;
       entityId?: string;
+      productCategory?: string;
       fileSizeHint?: number;
       destination?: string;
       batchOffset?: { supabasePlanned: number; neonPlanned: number };
@@ -91,6 +93,7 @@ export async function POST(req: NextRequest) {
       contentType,
       assetType: mappedAssetType,
       entityId,
+      productCategory,
       destination: destination as StorageDestination,
       batchOffset,
     });

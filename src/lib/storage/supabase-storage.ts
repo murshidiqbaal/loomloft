@@ -11,16 +11,77 @@ import { isSupabaseStorageConfigured } from "./storage-config";
 export const SUPABASE_MEDIA_BUCKET =
   process.env.SUPABASE_STORAGE_BUCKET || STORAGE_BUCKET;
 
-export async function createSupabasePresignedUpload(objectKey: string) {
-  const res = await generatePresignedUploadUrl(objectKey, 600);
+export const SUPABASE_PRODUCTS_BUCKET =
+  process.env.SUPABASE_PRODUCTS_BUCKET || "loomloft-products";
+
+export const SUPABASE_SAREES_BUCKET = "loomloft-sarees";
+export const SUPABASE_NIGHTY_BUCKET = "loomloft-nighty";
+export const SUPABASE_COMMON_BUCKET = "loomloft-common";
+
+/**
+ * Routes uploads to the dedicated Supabase bucket:
+ * - Nighty / Nightwear / Loungewear -> loomloft-nighty
+ * - Sarees / Kanchipuram / Banarasi / Bridal / Zari / Silk -> loomloft-sarees
+ * - Everything else -> loomloft-common
+ */
+export function resolveSupabaseBucket(
+  assetType: string,
+  productCategory?: string
+): string {
+  const hint = (productCategory || "").toLowerCase();
+  if (
+    hint.includes("nighty") ||
+    hint.includes("nightwear") ||
+    hint.includes("lounge") ||
+    hint.includes("slip") ||
+    hint.includes("robe")
+  ) {
+    return SUPABASE_NIGHTY_BUCKET;
+  }
+  if (
+    assetType === "product" &&
+    (hint.includes("saree") ||
+      hint.includes("kanchi") ||
+      hint.includes("banaras") ||
+      hint.includes("bridal") ||
+      hint.includes("zari") ||
+      hint.includes("silk") ||
+      hint.includes("festive"))
+  ) {
+    return SUPABASE_SAREES_BUCKET;
+  }
+  return SUPABASE_COMMON_BUCKET;
+}
+
+export function getSupabaseBucketPublicUrl(bucket: string, objectKey: string): string {
+  const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
+  return `${supabaseUrl}/storage/v1/object/public/${bucket}/${objectKey}`;
+}
+
+export async function createSupabasePresignedUpload(
+  objectKey: string,
+  bucket: string = SUPABASE_MEDIA_BUCKET
+) {
+  const admin = getSupabaseAdminClient();
+  const { data, error } = await admin.storage
+    .from(bucket)
+    .createSignedUploadUrl(objectKey, { upsert: false });
+
+  if (error || !data) {
+    throw new Error(`Supabase presign error: ${error?.message ?? "unknown"}`);
+  }
+
   return {
     provider: "supabase" as const,
-    bucket: SUPABASE_MEDIA_BUCKET,
-    objectKey: res.storagePath,
-    presignedUrl: res.presignedUrl,
-    publicUrl: res.publicUrl,
-    token: res.token,
-    expiresIn: res.expiresIn,
+    bucket,
+    objectKey,
+    presignedUrl: data.signedUrl,
+    publicUrl:
+      bucket === SUPABASE_MEDIA_BUCKET
+        ? getPublicStorageUrl(objectKey)
+        : getSupabaseBucketPublicUrl(bucket, objectKey),
+    token: data.token,
+    expiresIn: 600,
   };
 }
 
@@ -49,8 +110,19 @@ export async function uploadToSupabase(
   };
 }
 
-export async function deleteFromSupabase(objectKey: string): Promise<void> {
-  await deleteStorageFile(objectKey);
+export async function deleteFromSupabase(
+  objectKey: string,
+  bucket: string = SUPABASE_MEDIA_BUCKET
+): Promise<void> {
+  if (bucket === SUPABASE_MEDIA_BUCKET) {
+    await deleteStorageFile(objectKey);
+    return;
+  }
+  const admin = getSupabaseAdminClient();
+  const { error } = await admin.storage.from(bucket).remove([objectKey]);
+  if (error) {
+    throw new Error(`Supabase delete failed: ${error.message}`);
+  }
 }
 
 export async function downloadFromSupabase(objectKey: string): Promise<Buffer> {

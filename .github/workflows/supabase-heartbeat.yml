@@ -1,0 +1,40 @@
+name: Supabase Project Heartbeat
+
+on:
+  schedule:
+    # Runs once daily at 09:00 UTC
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase project_heartbeat (id = 1)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Error: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY secrets must be configured."
+            exit 1
+          fi
+
+          NOW_UTC=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          BASE_URL="${SUPABASE_URL%/}"
+
+          HTTP_CODE=$(curl -sS -o /tmp/hb_response.txt -w "%{http_code}" \
+            -X POST "${BASE_URL}/rest/v1/project_heartbeat?on_conflict=id" \
+            -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: resolution=merge-duplicates,return=minimal" \
+            -d "{\"id\":1,\"project_name\":\"LOOMLOFT\",\"status\":\"active\",\"last_ping\":\"${NOW_UTC}\"}")
+
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "Heartbeat update failed with HTTP $HTTP_CODE"
+            cat /tmp/hb_response.txt
+            exit 1
+          fi
+
+          echo "Heartbeat updated successfully at ${NOW_UTC} (HTTP ${HTTP_CODE})."

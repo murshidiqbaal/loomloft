@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     const cleanPassword = password?.trim();
 
     // Verify Admin Credentials
-    if (cleanEmail === "loomloft2026@gmail.com" && cleanPassword === "Loomloft@2026") {
+    if (cleanEmail === "loomloftofficial@gmail.com" && cleanPassword === "Loomloft@2026") {
       const cookieStore = await cookies();
       const sessionData = {
         userId: "admin-curator-01",

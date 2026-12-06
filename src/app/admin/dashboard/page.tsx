@@ -29,47 +29,58 @@ export default function AdminDashboardPage() {
   const fetchMetrics = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/orders");
-      const data = await res.json();
-      if (data.success && data.orders) {
-        const orders: OrderRecord[] = data.orders;
-        const todayStr = new Date().toISOString().split("T")[0];
+      const [ordersRes, productsRes, customersRes] = await Promise.all([
+        fetch("/api/orders"),
+        fetch("/api/catalog/products"),
+        fetch("/api/admin/customers"),
+      ]);
+      const [data, prodData, custData] = await Promise.all([
+        ordersRes.json(),
+        productsRes.json(),
+        customersRes.json(),
+      ]);
 
-        const todayOrders = orders.filter((o) => o.created_at.startsWith(todayStr));
-        const pending = orders.filter((o) => o.status === "PENDING");
-        const processing = orders.filter((o) =>
-          ["CONFIRMED", "PROCESSING", "PACKED"].includes(o.status)
-        );
-        const shipped = orders.filter((o) =>
-          ["SHIPPED", "IN_TRANSIT", "OUT_FOR_DELIVERY"].includes(o.status)
-        );
-        const delivered = orders.filter((o) => o.status === "DELIVERED");
-        const cancelled = orders.filter((o) => ["CANCELLED", "REFUNDED"].includes(o.status));
+      const orders: OrderRecord[] = data.success && data.orders ? data.orders : [];
+      const productsList = prodData.success && prodData.products ? prodData.products : [];
+      const customersList = custData.success && custData.customers ? custData.customers : [];
+      const todayStr = new Date().toISOString().split("T")[0];
 
-        const totalRev = orders
-          .filter((o) => !["CANCELLED", "REFUNDED"].includes(o.status))
-          .reduce((sum, o) => sum + o.total, 0);
+      const todayOrders = orders.filter((o) => o.created_at.startsWith(todayStr));
+      const pending = orders.filter((o) => o.status === "PENDING");
+      const processing = orders.filter((o) =>
+        ["CONFIRMED", "PROCESSING", "PACKED"].includes(o.status)
+      );
+      const shipped = orders.filter((o) =>
+        ["SHIPPED", "IN_TRANSIT", "OUT_FOR_DELIVERY"].includes(o.status)
+      );
+      const delivered = orders.filter((o) => o.status === "DELIVERED");
+      const cancelled = orders.filter((o) => ["CANCELLED", "REFUNDED"].includes(o.status));
 
-        const todayRev = todayOrders
-          .filter((o) => !["CANCELLED", "REFUNDED"].includes(o.status))
-          .reduce((sum, o) => sum + o.total, 0);
+      const totalRev = orders
+        .filter((o) => !["CANCELLED", "REFUNDED"].includes(o.status))
+        .reduce((sum, o) => sum + o.total, 0);
 
-        setMetrics({
-          total_orders: orders.length,
-          today_orders: todayOrders.length,
-          pending_orders: pending.length,
-          processing_orders: processing.length,
-          shipped_orders: shipped.length,
-          delivered_orders: delivered.length,
-          cancelled_orders: cancelled.length,
-          total_customers: Math.max(new Set(orders.map((o) => o.customer_email)).size, 142),
-          total_products: 48,
-          low_stock_products: 3,
-          total_revenue: totalRev,
-          today_revenue: todayRev,
-          recent_orders: orders.slice(0, 5),
-        });
-      }
+      const todayRev = todayOrders
+        .filter((o) => !["CANCELLED", "REFUNDED"].includes(o.status))
+        .reduce((sum, o) => sum + o.total, 0);
+
+      const lowStockCount = productsList.filter((p: any) => Number(p.stock ?? 0) <= 3).length;
+
+      setMetrics({
+        total_orders: orders.length,
+        today_orders: todayOrders.length,
+        pending_orders: pending.length,
+        processing_orders: processing.length,
+        shipped_orders: shipped.length,
+        delivered_orders: delivered.length,
+        cancelled_orders: cancelled.length,
+        total_customers: customersList.length,
+        total_products: productsList.length,
+        low_stock_products: lowStockCount,
+        total_revenue: totalRev,
+        today_revenue: todayRev,
+        recent_orders: orders.slice(0, 5),
+      });
     } catch (err) {
       console.error("Failed to load dashboard metrics:", err);
     } finally {

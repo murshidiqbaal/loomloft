@@ -6,7 +6,8 @@
 
 export async function convertFileToWebP(
   file: File,
-  quality = 0.85
+  quality = 0.88,
+  maxDimension = 1600
 ): Promise<{ file: File; converted: boolean; originalName: string }> {
   const originalName = file.name;
 
@@ -50,16 +51,27 @@ export async function convertFileToWebP(
       imageHeight = sourceDrawable.height;
     }
 
+    // Scale down oversized photographs to maxDimension while preserving textile detail
+    let targetW = imageWidth;
+    let targetH = imageHeight;
+    if (Math.max(imageWidth, imageHeight) > maxDimension) {
+      const ratio = maxDimension / Math.max(imageWidth, imageHeight);
+      targetW = Math.round(imageWidth * ratio);
+      targetH = Math.round(imageHeight * ratio);
+    }
+
     const canvas = document.createElement("canvas");
-    canvas.width = imageWidth;
-    canvas.height = imageHeight;
+    canvas.width = targetW;
+    canvas.height = targetH;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) {
       return { file, converted: false, originalName };
     }
 
-    ctx.drawImage(sourceDrawable, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(sourceDrawable, 0, 0, targetW, targetH);
 
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob((b) => resolve(b), "image/webp", quality);

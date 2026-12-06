@@ -65,21 +65,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     const password = passwordInput.trim();
 
     try {
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-
-      if (res.ok && data.success) {
-        adminLogin(email, password);
-        showToast("Authenticated as Master Curator", "success");
+      const ok = adminLogin(email, password);
+      if (ok) {
+        await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        }).catch(() => {});
       } else {
-        setErrorMsg(data.message || "Invalid credentials.");
+        setErrorMsg("Invalid credentials.");
       }
     } catch {
-      setErrorMsg("Authentication failed. Please check connection.");
+      setErrorMsg("Authentication failed.");
     } finally {
       setIsLoading(false);
     }

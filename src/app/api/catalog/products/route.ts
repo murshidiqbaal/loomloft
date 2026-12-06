@@ -4,6 +4,41 @@ import { getSupabaseAdminClient } from "@/lib/supabase/storage";
 import { isSupabaseStorageConfigured } from "@/lib/storage/storage-config";
 import type { Product } from "@/data/mockData";
 
+function normalizeStory(raw: any, origin: string): Product["story"] {
+  const defaults: Product["story"] = {
+    thread: "Hand-reeled indigenous silk spun on traditional charkha.",
+    craft: "Woven on wooden pit looms with generational interlocking technique.",
+    originCluster: origin || "India",
+    artisanNote: "Handcrafted by master guild weavers.",
+    careInstructions: [
+      "Specialist dry clean only",
+      "Store wrapped in breathable unbleached muslin",
+    ],
+  };
+
+  let parsed = raw;
+  if (typeof raw === "string" && raw.trim().startsWith("{")) {
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      parsed = null;
+    }
+  }
+
+  if (parsed && typeof parsed === "object") {
+    return {
+      thread: parsed.thread || defaults.thread,
+      craft: parsed.craft || defaults.craft,
+      originCluster: parsed.originCluster || defaults.originCluster,
+      artisanNote: parsed.artisanNote || defaults.artisanNote,
+      careInstructions: Array.isArray(parsed.careInstructions)
+        ? parsed.careInstructions
+        : defaults.careInstructions,
+    };
+  }
+  return defaults;
+}
+
 function mapRowToProduct(r: Record<string, any>): Product {
   return {
     id: r.id,
@@ -18,7 +53,7 @@ function mapRowToProduct(r: Record<string, any>): Product {
     origin: r.origin || "",
     weaveTechnique: r.weave_technique || "",
     description: r.description || "",
-    story: r.story || "",
+    story: normalizeStory(r.story, r.origin || ""),
     sizes: Array.isArray(r.sizes) ? r.sizes : ["Free Size"],
     colors: Array.isArray(r.colors) ? r.colors : [],
     images: Array.isArray(r.images) ? r.images : [],

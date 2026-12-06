@@ -68,6 +68,29 @@ export function mimeToExtension(contentType: AllowedMimeType): string {
   return map[contentType] ?? "webp";
 }
 
+export const PRODUCT_CATEGORY_FOLDERS = [
+  "kanchipuram",
+  "banarasi",
+  "soft-silk",
+  "bridal",
+  "festive",
+  "zari",
+  "everyday",
+] as const;
+
+export type ProductCategoryFolder = (typeof PRODUCT_CATEGORY_FOLDERS)[number];
+
+export function mapCategoryToFolder(categoryHint?: string): ProductCategoryFolder {
+  const s = (categoryHint || "").toLowerCase();
+  if (s.includes("kanchi")) return "kanchipuram";
+  if (s.includes("banaras")) return "banarasi";
+  if (s.includes("soft")) return "soft-silk";
+  if (s.includes("bridal") || s.includes("wedding")) return "bridal";
+  if (s.includes("festiv")) return "festive";
+  if (s.includes("zari")) return "zari";
+  return "everyday";
+}
+
 /**
  * Prevents path traversal and validates object keys for both Supabase and Neon.
  */
@@ -79,6 +102,13 @@ export function isValidObjectKey(objectKey: string): boolean {
     return false;
   }
   const allowedPrefixes = [
+    "kanchipuram/",
+    "banarasi/",
+    "soft-silk/",
+    "bridal/",
+    "festive/",
+    "zari/",
+    "everyday/",
     "products/",
     "categories/",
     "collections/",
@@ -105,10 +135,20 @@ export function generateObjectKey(
   provider: StorageProvider,
   assetType: AssetType,
   contentType: AllowedMimeType,
-  entityId?: string
+  entityId?: string,
+  productCategory?: string
 ): string {
   const ext = mimeToExtension(contentType);
   const uuid = randomUUID();
+
+  if (assetType === "product" && provider === "supabase") {
+    const categoryFolder = mapCategoryToFolder(productCategory);
+    const safeId = (entityId || `prod-${Date.now()}`)
+      .replace(/[^a-zA-Z0-9_-]/g, "_")
+      .slice(0, 64);
+    return `${categoryFolder}/${safeId}/${uuid}.${ext}`;
+  }
+
   const folderMap: Record<AssetType, string> = {
     product: "products",
     collection: "collections",

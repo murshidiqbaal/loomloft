@@ -22,12 +22,14 @@ export async function POST(req: NextRequest) {
       provider = "supabase",
       objectKey,
       storagePath,
+      bucket,
       assetId,
       assetTable,
     }: {
       provider?: string;
       objectKey?: string;
       storagePath?: string;
+      bucket?: string;
       assetId?: string;
       assetTable?: "product_images" | "media_assets";
     } = body;
@@ -57,6 +59,7 @@ export async function POST(req: NextRequest) {
     await deleteImage({
       provider: provider as StorageProvider,
       objectKey: targetKey,
+      bucket,
       assetId,
       assetTable,
     });

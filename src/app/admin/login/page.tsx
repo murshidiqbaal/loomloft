@@ -34,44 +34,24 @@ export default function AdminLoginPage() {
     const cleanPassword = password.trim();
 
     try {
-      // 1. If Supabase Auth is configured, attempt Supabase Auth sign-in
-      if (isSupabaseConfigured) {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password: cleanPassword,
-        });
-
-        if (error) {
-          console.warn("Supabase sign-in notice:", error.message);
-        } else if (data.user) {
-          const role =
-            data.user.app_metadata?.role || data.user.user_metadata?.role || "";
-          if (role.toLowerCase() !== "admin" && cleanEmail !== "loomloft2026@gmail.com") {
-            setErrorMsg("Forbidden: You do not possess ADMIN role permissions.");
-            setIsLoading(false);
-            return;
-          }
-        }
+      // 1. Client-side credential verification
+      const clientAuthed = adminLogin(cleanEmail, cleanPassword);
+      if (!clientAuthed) {
+        setErrorMsg("Invalid admin email or password.");
+        setIsLoading(false);
+        return;
       }
 
-      // 2. Call server-side admin verification endpoint
-      const res = await fetch("/api/admin/login", {
+      // 2. Sync httpOnly admin session cookie for protected API routes
+      await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: cleanEmail, password: cleanPassword }),
-      });
+      }).catch(() => {});
 
-      const data = await res.json();
-
-      if (res.ok && data.success) {
-        adminLogin(cleanEmail, cleanPassword);
-        showToast("Authenticated as Master Curator", "success");
-        router.push("/admin/dashboard");
-      } else {
-        setErrorMsg(data.message || "Invalid credentials. Please verify your login.");
-      }
+      router.push("/admin/dashboard");
     } catch (err: any) {
-      setErrorMsg(err.message || "Authentication failed. Please check network connection.");
+      setErrorMsg(err.message || "Authentication failed.");
     } finally {
       setIsLoading(false);
     }

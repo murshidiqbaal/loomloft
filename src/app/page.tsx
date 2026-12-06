@@ -8,7 +8,7 @@ import Hero3D from "@/components/hero/Hero3D";
 import SixMoodsSection from "@/components/sections/SixMoodsSection";
 import TryTheLookSection from "@/components/sections/TryTheLookSection";
 import PickASilkSection from "@/components/sections/PickASilkSection";
-import StoryBehindThread from "@/components/interactive/StoryBehindThread";
+import EveryWeaveRailSection from "@/components/sections/EveryWeaveRailSection";
 import StyleFinderQuiz from "@/components/interactive/StyleFinderQuiz";
 import ProductCard from "@/components/products/ProductCard";
 import BehindTheLoom from "@/components/social/BehindTheLoom";
@@ -112,6 +112,9 @@ export default function HomePage() {
 
           {/* SECTION 03: PICK A SILK */}
           <PickASilkSection />
+
+          {/* SECTION 04: EVERY WEAVE, ON THE RAIL */}
+          <EveryWeaveRailSection />
 
           {/* SECTION 1: PRIORITY PRODUCT CATALOGUE (SHOPIFY GRID) */}
           <section id="loom-store-start" className="pt-12 pb-10 sm:pt-16 sm:pb-14">
@@ -333,7 +336,6 @@ export default function HomePage() {
           )}
 
           {/* SECTION 5: BRAND STORY & COMMUNITY */}
-          <StoryBehindThread />
           <StyleFinderQuiz />
           <CommunityUGC />
           <BehindTheLoom />

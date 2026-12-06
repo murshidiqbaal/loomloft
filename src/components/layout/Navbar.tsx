@@ -88,9 +88,6 @@ export default function Navbar() {
   const navLinks = [
     { label: "Home", href: "/" },
     { label: "Collections", href: "/collections" },
-    { label: "Handloom", href: "/collections/heritage-series" },
-    { label: "Men", href: "/collections/crafted-elegance" },
-    { label: "Women", href: "/collections/ethereal-weaves" },
     { label: "Our Story", href: "/about" },
   ];
 

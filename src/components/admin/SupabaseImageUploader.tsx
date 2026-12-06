@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useCallback, useId } from "react";
+import React, { useState, useRef, useCallback, useId, useEffect } from "react";
 import Image from "next/image";
 import {
   Upload,
@@ -46,6 +46,7 @@ interface SupabaseImageUploaderProps {
   }[];
   folder?: "products" | "categories" | "collections" | "banners" | "general";
   entityId?: string;
+  productCategory?: string;
   maxImages?: number;
   maxFileSizeMb?: number;
   onChange?: (images: StorageImageEntry[]) => void;
@@ -70,6 +71,7 @@ export default function SupabaseImageUploader({
   initialImages = [],
   folder = "products",
   entityId,
+  productCategory,
   maxImages = 10,
   maxFileSizeMb = 10,
   onChange,
@@ -103,14 +105,21 @@ export default function SupabaseImageUploader({
     }))
   );
   const [isDragOver, setIsDragOver] = useState(false);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const didMountRef = useRef(false);
 
-  const notify = useCallback(
-    (updated: StorageImageEntry[]) => {
-      setImages(updated);
-      onChange?.(updated);
-    },
-    [onChange]
-  );
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    onChangeRef.current?.(images);
+  }, [images]);
+
+  const notify = useCallback((updated: StorageImageEntry[]) => {
+    setImages(updated);
+  }, []);
 
   const uploadFile = useCallback(
     async (
@@ -158,6 +167,7 @@ export default function SupabaseImageUploader({
             contentType,
             folder,
             entityId,
+            productCategory,
             fileSizeHint: uploadReady.size,
             destination: targetDest,
             batchOffset,
@@ -242,8 +252,8 @@ export default function SupabaseImageUploader({
           }),
         }).catch(() => {});
 
-        setImages((prev) => {
-          const updated = prev.map((img) =>
+        setImages((prev) =>
+          prev.map((img) =>
             img.localId === localId
               ? {
                   ...img,
@@ -257,10 +267,8 @@ export default function SupabaseImageUploader({
                   fileSize: uploadReady.size,
                 }
               : img
-          );
-          onChange?.(updated);
-          return updated;
-        });
+          )
+        );
 
         return provider;
       } catch (err: unknown) {
@@ -272,7 +280,7 @@ export default function SupabaseImageUploader({
         return null;
       }
     },
-    [destination, folder, entityId, maxFileSizeMb, onChange]
+    [destination, folder, entityId, productCategory, maxFileSizeMb, onChange]
   );
 
   const addFiles = useCallback(
@@ -338,6 +346,7 @@ export default function SupabaseImageUploader({
         body: JSON.stringify({
           provider: existing.provider,
           objectKey: existing.storagePath,
+          bucket: existing.bucket,
         }),
       }).catch(() => {});
     }
@@ -396,6 +405,7 @@ export default function SupabaseImageUploader({
           body: JSON.stringify({
             provider: img.provider ?? "supabase",
             objectKey: img.storagePath,
+            bucket: img.bucket,
           }),
         });
       } catch {}

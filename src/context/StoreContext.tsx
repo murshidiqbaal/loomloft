@@ -190,7 +190,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const savedAdmin = localStorage.getItem("loomloft_admin");
       if (savedAdmin === "true") {
         setIsAdmin(true);
-        setAdminEmail(localStorage.getItem("loomloft_admin_email") || "loomloft2026@gmail.com");
+        setAdminEmail(localStorage.getItem("loomloft_admin_email") || "loomloftofficial@gmail.com");
       }
 
       const savedProfile = localStorage.getItem("loomloft_customer_profile");
@@ -388,18 +388,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       password = pass.trim();
     } else {
       password = emailOrPassword.trim();
-      email = "loomloft2026@gmail.com";
+      email = "loomloftofficial@gmail.com";
     }
 
-    const isEmailValid = email === "loomloft2026@gmail.com";
+    const isEmailValid = email === "loomloftofficial@gmail.com";
     const isPassValid = password === "Loomloft@2026";
 
     if (isEmailValid && isPassValid) {
       setIsAdmin(true);
-      setAdminEmail("loomloft2026@gmail.com");
+      setAdminEmail("loomloftofficial@gmail.com");
       try {
         localStorage.setItem("loomloft_admin", "true");
-        localStorage.setItem("loomloft_admin_email", "loomloft2026@gmail.com");
+        localStorage.setItem("loomloft_admin_email", "loomloftofficial@gmail.com");
       } catch { }
       showToast("Access Granted: Welcome Master Curator", "success");
       return true;

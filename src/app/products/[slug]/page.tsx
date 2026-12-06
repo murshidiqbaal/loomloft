@@ -403,7 +403,7 @@ export default function ProductDetailPage() {
                     <span>The Thread Fiber</span>
                   </div>
                   <p className="text-xs text-stone-600 font-sans leading-relaxed">
-                    {product.story.thread}
+                    {product.story?.thread || "Hand-reeled indigenous silk spun on traditional charkha."}
                   </p>
                 </div>
                 <div className="space-y-2">
@@ -412,7 +412,7 @@ export default function ProductDetailPage() {
                     <span>Pit Loom Weaving</span>
                   </div>
                   <p className="text-xs text-stone-600 font-sans leading-relaxed">
-                    {product.story.craft}
+                    {product.story?.craft || "Woven on wooden pit looms with generational interlocking technique."}
                   </p>
                 </div>
                 <div className="space-y-2">
@@ -421,7 +421,7 @@ export default function ProductDetailPage() {
                     <span>Artisan Guild Note</span>
                   </div>
                   <p className="text-xs text-stone-600 font-sans leading-relaxed italic">
-                    &ldquo;{product.story.artisanNote}&rdquo;
+                    &ldquo;{product.story?.artisanNote || "Handcrafted by master guild weavers."}&rdquo;
                   </p>
                 </div>
               </div>
@@ -444,7 +444,13 @@ export default function ProductDetailPage() {
                   Preservation &amp; Longevity Instructions
                 </h4>
                 <ul className="space-y-3">
-                  {product.story.careInstructions.map((inst, i) => (
+                  {(product.story?.careInstructions?.length
+                    ? product.story.careInstructions
+                    : [
+                        "Specialist dry clean only",
+                        "Store wrapped in breathable unbleached muslin",
+                      ]
+                  ).map((inst, i) => (
                     <li key={i} className="flex items-start space-x-3 text-xs sm:text-sm text-stone-700">
                       <Check className="w-4 h-4 text-[#e5a110] shrink-0 mt-0.5" />
                       <span>{inst}</span>

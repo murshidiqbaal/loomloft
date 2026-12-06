@@ -20,6 +20,7 @@ import {
   validateMimeType,
 } from "./storage-validation";
 import {
+  resolveSupabaseBucket,
   checkSupabaseHealth,
   checkSupabaseObjectExists,
   createSupabasePresignedUpload,
@@ -205,6 +206,7 @@ export async function createPresignedUploadForDestination(params: {
   contentType: AllowedMimeType;
   assetType: AssetType;
   entityId?: string;
+  productCategory?: string;
   destination?: StorageDestination;
   batchOffset?: { supabasePlanned: number; neonPlanned: number };
 }) {
@@ -218,11 +220,16 @@ export async function createPresignedUploadForDestination(params: {
     routing.provider,
     params.assetType,
     params.contentType,
-    params.entityId
+    params.entityId,
+    params.productCategory
   );
 
   if (routing.provider === "supabase") {
-    return createSupabasePresignedUpload(objectKey);
+    const targetBucket = resolveSupabaseBucket(
+      params.assetType,
+      params.productCategory
+    );
+    return createSupabasePresignedUpload(objectKey, targetBucket);
   }
   return createNeonPresignedUpload(objectKey, params.contentType);
 }
@@ -230,6 +237,7 @@ export async function createPresignedUploadForDestination(params: {
 export async function deleteImage(params: {
   provider: StorageProvider;
   objectKey: string;
+  bucket?: string;
   assetId?: string;
   assetTable?: "product_images" | "media_assets";
 }): Promise<void> {
@@ -238,7 +246,7 @@ export async function deleteImage(params: {
   }
 
   if (params.provider === "supabase") {
-    await deleteFromSupabase(params.objectKey);
+    await deleteFromSupabase(params.objectKey, params.bucket);
   } else {
     await deleteFromNeon(params.objectKey);
   }

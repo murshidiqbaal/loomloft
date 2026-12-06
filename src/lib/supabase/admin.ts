@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 import { isSupabaseConfigured } from "./client";
 
 export interface AdminSession {
@@ -39,7 +39,7 @@ export async function getSupabaseServerClient() {
  */
 export async function verifyAdminSession(): Promise<AdminSession> {
   const cookieStore = await cookies();
-  
+
   // 1. First check Supabase Auth if configured
   if (isSupabaseConfigured) {
     try {
@@ -48,13 +48,13 @@ export async function verifyAdminSession(): Promise<AdminSession> {
 
       if (user && !error) {
         const role = user.app_metadata?.role || user.user_metadata?.role || "";
-        const isAdmin = role.toLowerCase() === "admin" || user.email === "loomloft2026@gmail.com";
+        const isAdmin = role.toLowerCase() === "admin" || user.email === "loomloftofficial@gmail.com";
 
         if (isAdmin) {
           return {
             isAdmin: true,
             userId: user.id,
-            email: user.email || "loomloft2026@gmail.com",
+            email: user.email || "loomloftofficial@gmail.com",
             name: user.user_metadata?.full_name || "LoomLoft Curator",
             role: "ADMIN",
           };
@@ -70,7 +70,7 @@ export async function verifyAdminSession(): Promise<AdminSession> {
   if (adminTokenCookie?.value) {
     try {
       const decoded = JSON.parse(Buffer.from(adminTokenCookie.value, "base64").toString("utf-8"));
-      if (decoded.email === "loomloft2026@gmail.com" && decoded.role === "ADMIN" && decoded.exp > Date.now()) {
+      if (decoded.email === "loomloftofficial@gmail.com" && decoded.role === "ADMIN" && decoded.exp > Date.now()) {
         return {
           isAdmin: true,
           userId: decoded.userId || "admin-curator-01",

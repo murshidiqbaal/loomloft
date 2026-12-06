@@ -15,8 +15,7 @@ import {
 } from "lucide-react";
 import SupabaseImageUploader, { type StorageImageEntry } from "@/components/admin/SupabaseImageUploader";
 
-const FALLBACK_IMAGE =
-  "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1000&q=80";
+const FALLBACK_IMAGE = "/logo.png";
 
 export default function AdminProductsPage() {
   const { products, addProduct, updateProduct, deleteProduct } = useStore();
@@ -26,6 +25,7 @@ export default function AdminProductsPage() {
 
   // Supabase image state — managed by SupabaseImageUploader
   const [storageImages, setStorageImages] = useState<StorageImageEntry[]>([]);
+  const [draftProductId, setDraftProductId] = useState<string>("");
 
   const [form, setForm] = useState({
     name: "",
@@ -52,6 +52,7 @@ export default function AdminProductsPage() {
 
   const openCreateModal = () => {
     setEditingProduct(null);
+    setDraftProductId(`prod-${Date.now()}`);
     setStorageImages([]);
     setForm({
       name: "",
@@ -504,9 +505,10 @@ export default function AdminProductsPage() {
                     isPrimary: i.isPrimary,
                   }))}
                 folder="products"
-                entityId={editingProduct?.id}
+                entityId={editingProduct?.id || draftProductId}
+                productCategory={`${form.category} ${form.collection} ${form.fabric}`}
                 maxImages={8}
-                label="Product Images (Auto-converts to WebP · Stored in Supabase)"
+                label="Product Images (Auto-routed: Sarees / Nighty / Common)"
                 onChange={handleImagesChange}
               />
 
