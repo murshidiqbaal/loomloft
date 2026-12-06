@@ -34,6 +34,7 @@ export default function ProductDetailPage() {
 
   const {
     products,
+    catalogLoading,
     addToCart,
     toggleWishlist,
     isInWishlist,
@@ -41,7 +42,7 @@ export default function ProductDetailPage() {
     showToast
   } = useStore();
 
-  const product = products.find((p) => p.slug === slug) || products[0];
+  const product = products.find((p) => p.slug === slug || p.id === slug);
 
   const [activeImage, setActiveImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState(product?.sizes[0] || "Standard");
@@ -60,6 +61,16 @@ export default function ProductDetailPage() {
       setActiveImage(0);
     }
   }, [product]);
+
+  if (!product && catalogLoading) {
+    return (
+      <div className="py-24 text-center">
+        <p className="font-serif text-sm uppercase tracking-[0.2em] text-stone-500">
+          Loading weave details...
+        </p>
+      </div>
+    );
+  }
 
   if (!product) {
     return (

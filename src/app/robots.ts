@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin/", "/checkout/"]
       }
     ],
-    sitemap: "https://loomloft.net/sitemap.xml"
+    sitemap: "https://loomloft.in/sitemap.xml"
   };
 }

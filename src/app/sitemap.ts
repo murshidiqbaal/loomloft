@@ -1,8 +1,11 @@
 import { MetadataRoute } from "next";
-import { INITIAL_PRODUCTS, INITIAL_COLLECTIONS } from "@/data/mockData";
+import { getSupabaseAdminClient } from "@/lib/supabase/storage";
+import { isSupabaseStorageConfigured } from "@/lib/storage/storage-config";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://loomloft.net";
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = "https://loomloft.in";
 
   const staticRoutes = [
     "",
@@ -14,27 +17,42 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/cart",
     "/checkout",
     "/style-finder",
-    "/community"
+    "/community",
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
     changeFrequency: "weekly" as const,
-    priority: route === "" ? 1.0 : 0.8
+    priority: route === "" ? 1.0 : 0.8,
   }));
 
-  const productRoutes = INITIAL_PRODUCTS.map((p) => ({
-    url: `${baseUrl}/products/${p.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.9
-  }));
+  let productRoutes: MetadataRoute.Sitemap = [];
+  let collectionRoutes: MetadataRoute.Sitemap = [];
 
-  const collectionRoutes = INITIAL_COLLECTIONS.map((c) => ({
-    url: `${baseUrl}/collections/${c.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.85
-  }));
+  if (isSupabaseStorageConfigured()) {
+    try {
+      const supabase = getSupabaseAdminClient();
+      const [prodRes, colRes] = await Promise.all([
+        supabase.from("products").select("slug, updated_at"),
+        supabase.from("collections").select("slug, updated_at"),
+      ]);
+
+      productRoutes = (prodRes.data ?? []).map((p) => ({
+        url: `${baseUrl}/products/${p.slug}`,
+        lastModified: p.updated_at ? new Date(p.updated_at) : new Date(),
+        changeFrequency: "weekly" as const,
+        priority: 0.9,
+      }));
+
+      collectionRoutes = (colRes.data ?? []).map((c) => ({
+        url: `${baseUrl}/collections/${c.slug}`,
+        lastModified: c.updated_at ? new Date(c.updated_at) : new Date(),
+        changeFrequency: "weekly" as const,
+        priority: 0.85,
+      }));
+    } catch {
+      // Fallback to static routes if Supabase is unreachable during build
+    }
+  }
 
   return [...staticRoutes, ...productRoutes, ...collectionRoutes];
 }

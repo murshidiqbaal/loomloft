@@ -94,6 +94,7 @@ interface StoreContextType {
   // Products & Collections (with Admin persistence)
   products: Product[];
   collections: CollectionItem[];
+  catalogLoading: boolean;
   reviews: Review[];
   orders: OrderItem[];
   coupons: typeof INITIAL_COUPONS;
@@ -147,6 +148,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // Persistent Admin State
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
   const [collections, setCollections] = useState<CollectionItem[]>(INITIAL_COLLECTIONS);
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [reviews, setReviews] = useState<Review[]>(INITIAL_REVIEWS);
   const [orders, setOrders] = useState<OrderItem[]>(INITIAL_ORDERS);
   const [coupons, setCoupons] = useState(INITIAL_COUPONS);
@@ -209,29 +211,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
 
     // Hydrate live catalog from Supabase PostgreSQL
-    fetch("/api/catalog/products")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.success && d.tablesReady && Array.isArray(d.products)) {
-          setProducts(d.products);
-          try {
-            localStorage.setItem("loomloft_products", JSON.stringify(d.products));
-          } catch { }
-        }
-      })
-      .catch(() => { });
-
-    fetch("/api/catalog/collections")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.success && d.tablesReady && Array.isArray(d.collections)) {
-          setCollections(d.collections);
-          try {
-            localStorage.setItem("loomloft_collections", JSON.stringify(d.collections));
-          } catch { }
-        }
-      })
-      .catch(() => { });
+    Promise.all([
+      fetch("/api/catalog/products", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.success && d.tablesReady && Array.isArray(d.products)) {
+            setProducts(d.products);
+            try {
+              localStorage.setItem("loomloft_products", JSON.stringify(d.products));
+            } catch { }
+          }
+        })
+        .catch(() => { }),
+      fetch("/api/catalog/collections", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.success && d.tablesReady && Array.isArray(d.collections)) {
+            setCollections(d.collections);
+            try {
+              localStorage.setItem("loomloft_collections", JSON.stringify(d.collections));
+            } catch { }
+          }
+        })
+        .catch(() => { }),
+    ]).finally(() => {
+      setCatalogLoading(false);
+    });
   }, []);
 
   // Save Cart & Wishlist
@@ -662,6 +667,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         removeToast,
         products,
         collections,
+        catalogLoading,
         reviews,
         orders,
         coupons,

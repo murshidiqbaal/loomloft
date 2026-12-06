@@ -4,6 +4,8 @@ import { getSupabaseAdminClient } from "@/lib/supabase/storage";
 import { isSupabaseStorageConfigured } from "@/lib/storage/storage-config";
 import type { CollectionItem } from "@/data/mockData";
 
+export const dynamic = "force-dynamic";
+
 function mapRowToCollection(r: Record<string, any>): CollectionItem {
   return {
     id: r.id,

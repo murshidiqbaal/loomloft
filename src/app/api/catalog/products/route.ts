@@ -4,6 +4,8 @@ import { getSupabaseAdminClient } from "@/lib/supabase/storage";
 import { isSupabaseStorageConfigured } from "@/lib/storage/storage-config";
 import type { Product } from "@/data/mockData";
 
+export const dynamic = "force-dynamic";
+
 function normalizeStory(raw: any, origin: string): Product["story"] {
   const defaults: Product["story"] = {
     thread: "Hand-reeled indigenous silk spun on traditional charkha.",

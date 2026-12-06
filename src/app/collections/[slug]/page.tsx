@@ -11,9 +11,30 @@ import { ChevronRight, Sparkles, ArrowLeft } from "lucide-react";
 export default function CollectionDetailPage() {
   const params = useParams();
   const slug = params?.slug as string;
-  const { collections, products } = useStore();
+  const { collections, products, catalogLoading } = useStore();
 
-  const collection = collections.find((c) => c.slug === slug) || collections[0];
+  const collection = collections.find((c) => c.slug === slug || c.id === slug);
+
+  if (!collection && catalogLoading) {
+    return (
+      <div className="bg-[#FAF7F2] text-stone-900 min-h-screen py-24 text-center">
+        <p className="font-serif text-sm uppercase tracking-[0.2em] text-stone-500">
+          Loading collection...
+        </p>
+      </div>
+    );
+  }
+
+  if (!collection) {
+    return (
+      <div className="bg-[#FAF7F2] text-stone-900 min-h-screen py-24 text-center">
+        <h2 className="font-serif text-2xl font-bold text-[#072618]">Collection not found</h2>
+        <Link href="/collections" className="mt-4 inline-block text-xs font-serif underline text-[#e5a110]">
+          View All Collections
+        </Link>
+      </div>
+    );
+  }
 
   // Match products by collection or title
   const matchingProducts = products.filter(

@@ -3,6 +3,8 @@ import { verifyAdminSession } from "@/lib/supabase/admin";
 import { getSupabaseAdminClient } from "@/lib/supabase/storage";
 import { isSupabaseStorageConfigured } from "@/lib/storage/storage-config";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   if (!isSupabaseStorageConfigured()) {
     return NextResponse.json({ success: true, tablesReady: false, categories: [] });

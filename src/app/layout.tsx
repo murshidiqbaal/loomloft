@@ -14,7 +14,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://loomloft.net"),
+  metadataBase: new URL("https://loomloft.in"),
   title: "LOOM LOFT — Quality in Every Thread | Handloom Fashion & Heritage Weaves",
   description:
     "Official website for LoomLoft. Timeless Indian handloom craftsmanship, pure Kanjivaram silks, Chanderi suits, handspun tussar bandhgalas, and artisanal textiles.",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "LOOM LOFT — Quality in Every Thread",
     description: "Timeless handloom craftsmanship, reimagined for the modern wardrobe.",
-    url: "https://loomloft.net",
+    url: "https://loomloft.in",
     siteName: "LoomLoft",
     images: [
       {
