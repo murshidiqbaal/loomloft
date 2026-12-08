@@ -82,7 +82,7 @@ export default function Navbar() {
 
   // Close mobile drawer on route change
   useEffect(() => {
-    setMobileMenuOpen(false);
+    queueMicrotask(() => setMobileMenuOpen(false));
   }, [pathname]);
 
   const navLinks = [

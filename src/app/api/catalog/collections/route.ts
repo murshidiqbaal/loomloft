@@ -6,16 +6,16 @@ import type { CollectionItem } from "@/data/mockData";
 
 export const dynamic = "force-dynamic";
 
-function mapRowToCollection(r: Record<string, any>): CollectionItem {
+function mapRowToCollection(r: Record<string, unknown>): CollectionItem {
   return {
-    id: r.id,
-    slug: r.slug,
-    title: r.title,
-    subtitle: r.subtitle || "",
-    description: r.description || "",
-    image: r.image || "",
+    id: String(r.id || ""),
+    slug: String(r.slug || ""),
+    title: String(r.title || ""),
+    subtitle: String(r.subtitle || ""),
+    description: String(r.description || ""),
+    image: String(r.image || ""),
     itemCount: Number(r.item_count ?? 0),
-    tag: r.tag || "Signature",
+    tag: String(r.tag || "Signature"),
   };
 }
 

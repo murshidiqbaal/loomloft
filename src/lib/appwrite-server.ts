@@ -127,7 +127,7 @@ export async function uploadTrackingDocument(
       document_file_id: finalFileId,
       converted_to_webp: isWebpConverted,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Failed to upload courier document:", error);
     throw error;
   }

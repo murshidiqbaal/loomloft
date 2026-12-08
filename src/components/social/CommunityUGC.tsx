@@ -4,8 +4,19 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { Sparkles, Camera, Heart, Check, X } from "lucide-react";
 
+interface UgcPost {
+  id: string;
+  customer: string;
+  location: string;
+  handle: string;
+  piece: string;
+  quote: string;
+  image: string;
+  aspect: string;
+}
+
 export default function CommunityUGC() {
-  const [selectedPhoto, setSelectedPhoto] = useState<any | null>(null);
+  const [selectedPhoto, setSelectedPhoto] = useState<UgcPost | null>(null);
 
   const communityPosts = [
     {

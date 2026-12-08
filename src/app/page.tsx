@@ -9,18 +9,14 @@ import SixMoodsSection from "@/components/sections/SixMoodsSection";
 import TryTheLookSection from "@/components/sections/TryTheLookSection";
 import PickASilkSection from "@/components/sections/PickASilkSection";
 import EveryWeaveRailSection from "@/components/sections/EveryWeaveRailSection";
-import StyleFinderQuiz from "@/components/interactive/StyleFinderQuiz";
-import ProductCard from "@/components/products/ProductCard";
-import BehindTheLoom from "@/components/social/BehindTheLoom";
-import InstagramGrid from "@/components/social/InstagramGrid";
-import CommunityUGC from "@/components/social/CommunityUGC";
+import FeelTheDrapeSection from "@/components/sections/FeelTheDrapeSection";
+import SilkInMotionSection from "@/components/sections/SilkInMotionSection";
 import CustomerReviews from "@/components/social/CustomerReviews";
 import { resolveImageUrl } from "@/lib/storage/url-resolver";
-import { Sparkles, ArrowRight, Compass, ShoppingBag } from "lucide-react";
+import { ArrowRight, Compass } from "lucide-react";
 
 export default function HomePage() {
-  const { products, collections } = useStore();
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const { collections } = useStore();
 
   // Track completion of the 3D scroll hero animation
   const [heroAnimCompleted, setHeroAnimCompleted] = useState<boolean>(false);
@@ -49,27 +45,6 @@ export default function HomePage() {
 
   const isHeroCompleted = heroAnimCompleted || scrolledPastHero;
 
-  const categories = ["All", "Sarees", "Nightwear & Loungewear", "Women", "Festive", "Handloom"];
-
-  const filteredProducts = products.filter((p) => {
-    if (selectedCategory === "All") return true;
-    if (selectedCategory === "Sarees") {
-      return (
-        p.tags?.some((t) => t.toLowerCase().includes("saree")) ||
-        p.name.toLowerCase().includes("saree")
-      );
-    }
-    if (selectedCategory === "Nightwear & Loungewear") {
-      return (
-        p.tags?.some((t) => t.toLowerCase().includes("night") || t.toLowerCase().includes("lounge")) ||
-        p.name.toLowerCase().includes("nighty") ||
-        p.name.toLowerCase().includes("slip")
-      );
-    }
-    return p.category.toLowerCase() === selectedCategory.toLowerCase();
-  });
-
-  const bestSellers = products.filter((p) => p.isBestSeller || p.isFeatured);
   const featuredCollection = collections[0];
 
   return (
@@ -116,122 +91,11 @@ export default function HomePage() {
           {/* SECTION 04: EVERY WEAVE, ON THE RAIL */}
           <EveryWeaveRailSection />
 
-          {/* SECTION 1: PRIORITY PRODUCT CATALOGUE (SHOPIFY GRID) */}
-          <section id="loom-store-start" className="pt-12 pb-10 sm:pt-16 sm:pb-14">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              {/* Compact Storefront Header + Category Pills */}
-              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-white/10">
-                <div>
-                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full glass-pill-gold text-[#f5b92e] text-[10px] font-serif uppercase tracking-[0.22em] mb-2">
-                    <Sparkles className="w-3 h-3 text-[#f5b92e]" />
-                    <span>Shop Curated Weaves</span>
-                  </div>
-                  <h2 className="font-serif text-2xl sm:text-4xl font-bold uppercase tracking-[0.12em] text-white">
-                    FEATURED PRODUCTS
-                  </h2>
-                </div>
+          {/* SECTION 06: FEEL THE DRAPE (THE MUSE FILM) */}
+          <FeelTheDrapeSection />
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`px-3 py-1.5 rounded-lg text-[11px] font-serif uppercase tracking-wider transition-all cursor-pointer ${
-                        selectedCategory === cat
-                          ? "bg-gradient-to-r from-[#e5a110] to-[#f5b92e] text-[#04160d] font-bold shadow"
-                          : "glass-pill text-stone-300 hover:text-white"
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                  <Link
-                    href="/products"
-                    className="ml-1 px-3 py-1.5 text-[11px] font-serif uppercase tracking-wider text-[#f5b92e] hover:text-white flex items-center gap-1"
-                  >
-                    <span>View All</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* High-Density Shopify Product Grid */}
-              {filteredProducts.length > 0 ? (
-                <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-                  {filteredProducts.slice(0, 10).map((product, idx) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      priority={idx < 4}
-                      variant="glass"
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="mt-8 glass-panel rounded-2xl p-10 text-center border border-[#e5a110]/25">
-                  <ShoppingBag className="w-8 h-8 text-[#f5b92e] mx-auto mb-3 opacity-80" />
-                  <h3 className="font-serif text-lg font-bold text-white">
-                    No Products Listed Yet
-                  </h3>
-                  <p className="text-xs text-stone-400 mt-1 max-w-md mx-auto">
-                    Our master weavers are preparing new handloom sarees, silk nightwear, and curated weaves. Explore our collections in the meantime.
-                  </p>
-                  {collections.length > 0 && (
-                    <Link
-                      href="/collections"
-                      className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#e5a110] to-[#f5b92e] text-[#04160d] text-xs font-serif font-bold uppercase tracking-wider rounded-xl"
-                    >
-                      <span>Explore Collections</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  )}
-                </div>
-              )}
-
-              {filteredProducts.length > 10 && (
-                <div className="text-center mt-8">
-                  <Link
-                    href="/products"
-                    className="btn-loom inline-flex items-center space-x-2 px-7 py-3 glass-panel hover:bg-[#072618] text-[#f5b92e] border border-[#e5a110]/35 rounded-xl text-xs font-serif uppercase tracking-widest font-semibold transition-all"
-                  >
-                    <span>Shop All {filteredProducts.length} Products</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* SECTION 2: BEST SELLERS & SIGNATURE PIECES */}
-          {bestSellers.length > 0 && (
-            <section className="py-10 sm:py-12 border-t border-white/5">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-end justify-between mb-6">
-                  <div>
-                    <span className="text-[10px] font-serif uppercase tracking-[0.22em] text-[#f5b92e]">
-                      Most Loved Weaves
-                    </span>
-                    <h2 className="font-serif text-xl sm:text-3xl font-bold uppercase tracking-[0.12em] text-white mt-0.5">
-                      BEST SELLERS
-                    </h2>
-                  </div>
-                  <Link
-                    href="/products?filter=new"
-                    className="text-xs font-serif uppercase tracking-wider text-[#f5b92e] hover:text-white flex items-center gap-1"
-                  >
-                    <span>Shop All</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-                  {bestSellers.slice(0, 5).map((product) => (
-                    <ProductCard key={product.id} product={product} variant="glass" />
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
+          {/* SECTION 07: SILK IN MOTION / MUSE REELS */}
+          <SilkInMotionSection />
 
           {/* SECTION 3: COMPACT SHOP BY COLLECTION GRID */}
           {collections.length > 0 && (
@@ -336,10 +200,6 @@ export default function HomePage() {
           )}
 
           {/* SECTION 5: BRAND STORY & COMMUNITY */}
-          <StyleFinderQuiz />
-          <CommunityUGC />
-          <BehindTheLoom />
-          <InstagramGrid />
           <CustomerReviews />
         </div>
       </div>

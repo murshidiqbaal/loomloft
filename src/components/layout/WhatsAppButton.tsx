@@ -121,7 +121,7 @@ export default function WhatsAppButton() {
   }, [isHomePage]);
 
   useEffect(() => {
-    updatePosition();
+    queueMicrotask(() => updatePosition());
 
     let ticking = false;
     const handleScrollOrResize = () => {

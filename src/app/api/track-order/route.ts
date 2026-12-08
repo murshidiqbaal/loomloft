@@ -48,9 +48,10 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ success: true, tracking: trackingData });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to process tracking request";
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to process tracking request" },
+      { success: false, message },
       { status: 500 }
     );
   }

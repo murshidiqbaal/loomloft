@@ -81,15 +81,15 @@ export default function AdminOrderDetailPage({
       } else {
         setErrorMsg(data.message || "Order not found");
       }
-    } catch (err: any) {
-      setErrorMsg(err.message || "Failed to fetch order");
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to fetch order");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchOrder();
+    queueMicrotask(() => fetchOrder());
   }, [orderId]);
 
   // Open modal with smart milestone defaults
@@ -175,8 +175,8 @@ export default function AdminOrderDetailPage({
       } else {
         setModalError(data.message || "Failed to update tracking");
       }
-    } catch (err: any) {
-      setModalError(err.message || "Failed to submit tracking update");
+    } catch (err: unknown) {
+      setModalError(err instanceof Error ? err.message : "Failed to submit tracking update");
     } finally {
       setSubmitting(false);
     }

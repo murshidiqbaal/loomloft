@@ -63,9 +63,10 @@ export async function ensureAppwriteBucket(
   const { storage } = getServerAppwrite();
   try {
     await storage.getBucket(bucketId);
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errObj = error as { code?: number; status?: number; message?: string };
     // If bucket does not exist (404), create it
-    if (error?.code === 404 || error?.status === 404 || error?.message?.includes("not found")) {
+    if (errObj?.code === 404 || errObj?.status === 404 || errObj?.message?.includes("not found")) {
       console.log(`[Storage] Bucket '${bucketId}' not found. Creating bucket now...`);
       try {
         await storage.createBucket(
@@ -83,8 +84,9 @@ export async function ensureAppwriteBucket(
           ["jpg", "jpeg", "png", "webp", "gif", "avif", "pdf"]
         );
         console.log(`[Storage] Bucket '${bucketId}' created successfully.`);
-      } catch (createErr: any) {
-        console.warn(`[Storage] Note when creating bucket:`, createErr.message);
+      } catch (createErr: unknown) {
+        const msg = createErr instanceof Error ? createErr.message : String(createErr);
+        console.warn(`[Storage] Note when creating bucket:`, msg);
       }
     }
   }
@@ -140,7 +142,7 @@ export async function prepareFileForUpload(file: File): Promise<{
       originalSize,
       finalSize: webpBuffer.length,
     };
-  } catch (convErr: any) {
+  } catch (convErr: unknown) {
     console.error(`Failed to convert image '${originalName}' to WebP:`, convErr);
     // If conversion fails for any unforeseen reason, fallback to original file
     return {

@@ -70,10 +70,11 @@ export async function POST(
       message: `Order tracking updated to ${status}`,
       order: result.order,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error updating tracking milestone:", error);
+    const message = error instanceof Error ? error.message : "Internal server error";
     return NextResponse.json(
-      { success: false, message: error.message || "Internal server error" },
+      { success: false, message },
       { status: 500 }
     );
   }

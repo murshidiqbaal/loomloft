@@ -48,7 +48,7 @@ export default function AdminCategoriesPage() {
   }, []);
 
   useEffect(() => {
-    loadCategories();
+    queueMicrotask(() => loadCategories());
   }, [loadCategories]);
 
   const openCreate = () => {

@@ -504,10 +504,11 @@ export async function addTrackingUpdate(
   if (documentFile && documentFile.size > 0) {
     try {
       uploadedDoc = await uploadTrackingDocument(documentFile);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not upload to Appwrite Storage";
       return {
         success: false,
-        error: `Document upload failed: ${err.message || "Could not upload to Appwrite Storage"}`,
+        error: `Document upload failed: ${msg}`,
       };
     }
   }

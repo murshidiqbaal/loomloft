@@ -119,7 +119,9 @@ export default function MobilePendulumWipeHero({
   });
 
   const onCompleteRef = useRef(onAnimationComplete);
-  onCompleteRef.current = onAnimationComplete;
+  useEffect(() => {
+    onCompleteRef.current = onAnimationComplete;
+  }, [onAnimationComplete]);
 
   // Apply rope rotation, tile counter-rotation & exact polygon clip-path
   const applyGeometry = (cssDeg: number, direction: 1 | -1, revealActive: boolean) => {
@@ -169,7 +171,7 @@ export default function MobilePendulumWipeHero({
 
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mq.matches) {
-      setReducedMotion(true);
+      queueMicrotask(() => setReducedMotion(true));
       const id = window.setInterval(() => {
         setCurrentIdx((prev) => {
           const nxt = (prev + 1) % MOBILE_HERO_SLIDES.length;

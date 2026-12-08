@@ -36,7 +36,7 @@ export default function CustomerMyOrdersPage() {
   };
 
   useEffect(() => {
-    fetchOrders();
+    queueMicrotask(() => fetchOrders());
     // Auto refetch when tab becomes active
     const handleVisibility = () => {
       if (document.visibilityState === "visible") fetchOrders();

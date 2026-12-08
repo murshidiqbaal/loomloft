@@ -23,6 +23,28 @@ import {
   MapPin,
 } from "lucide-react";
 
+interface CompletedOrderItem {
+  product_name_snapshot?: string;
+  productName?: string;
+  selected_size?: string;
+  size?: string;
+  selected_color?: string;
+  color?: string;
+  quantity: number;
+  price_snapshot?: number;
+  price?: number;
+}
+
+interface CompletedOrder {
+  id?: string;
+  order_number?: string;
+  orderNumber?: string;
+  customerEmail?: string;
+  status: string;
+  total: number;
+  items?: CompletedOrderItem[];
+}
+
 export default function CheckoutPage() {
   const router = useRouter();
   const {
@@ -44,7 +66,7 @@ export default function CheckoutPage() {
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [completedOrder, setCompletedOrder] = useState<any | null>(null);
+  const [completedOrder, setCompletedOrder] = useState<CompletedOrder | null>(null);
   const [selectedAddressId, setSelectedAddressId] = useState<string>("");
   const [addingNewAddress, setAddingNewAddress] = useState(false);
 
@@ -63,11 +85,13 @@ export default function CheckoutPage() {
   });
 
   useEffect(() => {
-    setContact((prev) => ({
-      name: prev.name || customerProfile.fullName || "",
-      email: prev.email || customerProfile.email || "",
-      phone: prev.phone || customerProfile.phone || "",
-    }));
+    queueMicrotask(() => {
+      setContact((prev) => ({
+        name: prev.name || customerProfile.fullName || "",
+        email: prev.email || customerProfile.email || "",
+        phone: prev.phone || customerProfile.phone || "",
+      }));
+    });
   }, [customerProfile]);
 
   useEffect(() => {
@@ -77,12 +101,14 @@ export default function CheckoutPage() {
         savedAddresses.find((a) => a.isDefault) ||
         savedAddresses[0];
       if (def) {
-        setSelectedAddressId(def.id);
-        setAddress({
-          street: `${def.addressLine1}${def.addressLine2 ? `, ${def.addressLine2}` : ""}`,
-          city: def.city,
-          state: def.state,
-          pincode: def.pincode,
+        queueMicrotask(() => {
+          setSelectedAddressId(def.id);
+          setAddress({
+            street: `${def.addressLine1}${def.addressLine2 ? `, ${def.addressLine2}` : ""}`,
+            city: def.city,
+            state: def.state,
+            pincode: def.pincode,
+          });
         });
       }
     }
@@ -270,7 +296,7 @@ export default function CheckoutPage() {
             </div>
 
             <div className="space-y-3">
-              {completedOrder.items?.map((it: any, idx: number) => (
+              {completedOrder.items?.map((it: CompletedOrderItem, idx: number) => (
                 <div key={idx} className="flex justify-between items-center text-xs">
                   <span className="font-serif text-stone-800">
                     {it.product_name_snapshot || it.productName} ({it.selected_size || it.size || "Free Size"} / {it.selected_color || it.color || "Standard"}) × {it.quantity}

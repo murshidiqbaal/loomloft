@@ -47,7 +47,7 @@ export default function AccountPage() {
   });
 
   useEffect(() => {
-    setProfileForm(customerProfile);
+    queueMicrotask(() => setProfileForm(customerProfile));
   }, [customerProfile]);
 
   const handleSaveProfile = (e: React.FormEvent) => {

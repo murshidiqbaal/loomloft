@@ -44,9 +44,10 @@ export async function POST(req: NextRequest) {
       { success: false, message: "Invalid admin credentials. Access denied." },
       { status: 401 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Authentication failed";
     return NextResponse.json(
-      { success: false, message: error.message || "Authentication failed" },
+      { success: false, message },
       { status: 500 }
     );
   }

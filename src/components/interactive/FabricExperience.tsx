@@ -56,7 +56,7 @@ export default function FabricExperience() {
     let height = (canvas.height = 460);
 
     // Mouse coordinates
-    let mouse = { x: width / 2, y: height / 2, active: false };
+    const mouse = { x: width / 2, y: height / 2, active: false };
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();

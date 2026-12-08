@@ -50,8 +50,8 @@ export default function AdminLoginPage() {
       }).catch(() => {});
 
       router.push("/admin/dashboard");
-    } catch (err: any) {
-      setErrorMsg(err.message || "Authentication failed.");
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Authentication failed.");
     } finally {
       setIsLoading(false);
     }

@@ -188,7 +188,7 @@ export interface AdminActivityLogRecord {
   entity_type: "ORDER" | "PRODUCT" | "INVENTORY" | "OFFER" | "REVIEW" | "TRACKING";
   entity_id: string;
   description: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   created_at: string;
 }
 

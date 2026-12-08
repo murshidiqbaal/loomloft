@@ -17,9 +17,10 @@ export async function GET(
     }
 
     return NextResponse.json({ success: true, order });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to fetch order";
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to fetch order" },
+      { success: false, message },
       { status: 500 }
     );
   }

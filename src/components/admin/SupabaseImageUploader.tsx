@@ -106,7 +106,9 @@ export default function SupabaseImageUploader({
   );
   const [isDragOver, setIsDragOver] = useState(false);
   const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
   const didMountRef = useRef(false);
 
   useEffect(() => {

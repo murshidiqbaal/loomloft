@@ -122,7 +122,7 @@ interface StoreContextType {
   deleteCollection: (id: string) => void;
   updateOrderStatus: (orderId: string, status: OrderItem["status"]) => void;
   addReview: (review: Omit<Review, "id" | "date">) => void;
-  updateCms: (section: keyof typeof CMS_CONTENT, data: any) => void;
+  updateCms: (section: keyof typeof CMS_CONTENT, data: (typeof CMS_CONTENT)[keyof typeof CMS_CONTENT]) => void;
   createOrder: (order: Omit<OrderItem, "id" | "orderNumber" | "date">) => OrderItem;
 }
 
@@ -179,36 +179,38 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Initialize from LocalStorage if available
   useEffect(() => {
-    try {
-      const savedCart = localStorage.getItem("loomloft_cart");
-      if (savedCart) setCart(JSON.parse(savedCart));
+    queueMicrotask(() => {
+      try {
+        const savedCart = localStorage.getItem("loomloft_cart");
+        if (savedCart) setCart(JSON.parse(savedCart));
 
-      const savedWishlist = localStorage.getItem("loomloft_wishlist");
-      if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
+        const savedWishlist = localStorage.getItem("loomloft_wishlist");
+        if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
 
-      const savedRecent = localStorage.getItem("loomloft_recent");
-      if (savedRecent) setRecentlyViewed(JSON.parse(savedRecent));
+        const savedRecent = localStorage.getItem("loomloft_recent");
+        if (savedRecent) setRecentlyViewed(JSON.parse(savedRecent));
 
-      const savedAdmin = localStorage.getItem("loomloft_admin");
-      if (savedAdmin === "true") {
-        setIsAdmin(true);
-        setAdminEmail(localStorage.getItem("loomloft_admin_email") || "loomloftofficial@gmail.com");
+        const savedAdmin = localStorage.getItem("loomloft_admin");
+        if (savedAdmin === "true") {
+          setIsAdmin(true);
+          setAdminEmail(localStorage.getItem("loomloft_admin_email") || "loomloftofficial@gmail.com");
+        }
+
+        const savedProfile = localStorage.getItem("loomloft_customer_profile");
+        if (savedProfile) setCustomerProfile(JSON.parse(savedProfile));
+
+        const savedAddr = localStorage.getItem("loomloft_customer_addresses");
+        if (savedAddr) setSavedAddresses(JSON.parse(savedAddr));
+
+        const savedProducts = localStorage.getItem("loomloft_products");
+        if (savedProducts) setProducts(JSON.parse(savedProducts));
+
+        const savedCollections = localStorage.getItem("loomloft_collections");
+        if (savedCollections) setCollections(JSON.parse(savedCollections));
+      } catch {
+        // LocalStorage unavailable in SSR or private mode
       }
-
-      const savedProfile = localStorage.getItem("loomloft_customer_profile");
-      if (savedProfile) setCustomerProfile(JSON.parse(savedProfile));
-
-      const savedAddr = localStorage.getItem("loomloft_customer_addresses");
-      if (savedAddr) setSavedAddresses(JSON.parse(savedAddr));
-
-      const savedProducts = localStorage.getItem("loomloft_products");
-      if (savedProducts) setProducts(JSON.parse(savedProducts));
-
-      const savedCollections = localStorage.getItem("loomloft_collections");
-      if (savedCollections) setCollections(JSON.parse(savedCollections));
-    } catch {
-      // LocalStorage unavailable in SSR or private mode
-    }
+    });
 
     // Hydrate live catalog from Supabase PostgreSQL
     Promise.all([
@@ -252,8 +254,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } catch { }
   }, [wishlist]);
 
+  const toastSeqRef = React.useRef(0);
   const showToast = (message: string, type: "success" | "info" | "error" = "success") => {
-    const id = Date.now().toString() + Math.random().toString(36).substring(2, 5);
+    const id = `toast-${++toastSeqRef.current}`;
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       removeToast(id);
@@ -552,7 +555,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     showToast("Thank you! Your verified review has been submitted.", "success");
   };
 
-  const updateCms = (section: keyof typeof CMS_CONTENT, data: any) => {
+  const updateCms = (section: keyof typeof CMS_CONTENT, data: (typeof CMS_CONTENT)[keyof typeof CMS_CONTENT]) => {
     setCms((prev) => ({
       ...prev,
       [section]: data

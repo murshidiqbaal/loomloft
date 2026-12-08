@@ -47,7 +47,7 @@ export default function AdminOffersPage() {
   };
 
   useEffect(() => {
-    loadOffers();
+    queueMicrotask(() => loadOffers());
   }, []);
 
   const handleCreateOffer = async (e: React.FormEvent) => {

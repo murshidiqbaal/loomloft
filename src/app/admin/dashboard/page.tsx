@@ -22,8 +22,24 @@ import {
   ExternalLink,
 } from "lucide-react";
 
+interface DashboardMetrics {
+  total_orders: number;
+  today_orders: number;
+  pending_orders: number;
+  processing_orders: number;
+  shipped_orders: number;
+  delivered_orders: number;
+  cancelled_orders: number;
+  total_customers: number;
+  total_products: number;
+  low_stock_products: number;
+  total_revenue: number;
+  today_revenue: number;
+  recent_orders: OrderRecord[];
+}
+
 export default function AdminDashboardPage() {
-  const [metrics, setMetrics] = useState<any | null>(null);
+  const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchMetrics = async () => {
@@ -64,7 +80,7 @@ export default function AdminDashboardPage() {
         .filter((o) => !["CANCELLED", "REFUNDED"].includes(o.status))
         .reduce((sum, o) => sum + o.total, 0);
 
-      const lowStockCount = productsList.filter((p: any) => Number(p.stock ?? 0) <= 3).length;
+      const lowStockCount = productsList.filter((p: { stock?: number }) => Number(p.stock ?? 0) <= 3).length;
 
       setMetrics({
         total_orders: orders.length,
@@ -89,7 +105,7 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
-    fetchMetrics();
+    queueMicrotask(() => fetchMetrics());
   }, []);
 
   const getStatusBadge = (status: OrderStatus) => {

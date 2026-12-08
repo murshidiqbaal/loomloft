@@ -37,7 +37,7 @@ export default function AdminCustomersPage() {
   };
 
   useEffect(() => {
-    loadCustomers();
+    queueMicrotask(() => loadCustomers());
   }, []);
 
   const filtered = customers.filter(

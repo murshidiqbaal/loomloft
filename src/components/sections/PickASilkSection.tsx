@@ -46,7 +46,7 @@ export default function PickASilkSection() {
     if (!el) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
+      queueMicrotask(() => setVisible(true));
       return;
     }
 

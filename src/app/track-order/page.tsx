@@ -14,12 +14,39 @@ import {
 } from "lucide-react";
 import React, { useState } from "react";
 
+interface TrackingMilestone {
+  id: string;
+  status: string;
+  title?: string;
+  description?: string;
+  notes?: string;
+  location?: string;
+  created_at: string;
+  document_url?: string;
+  document_name?: string;
+}
+
+interface TrackingData {
+  order_number: string;
+  status: string;
+  customer_name?: string;
+  shipping_address?: {
+    city?: string;
+    state?: string;
+  };
+  shipment?: {
+    courier_name?: string;
+    tracking_number?: string;
+  };
+  tracking_updates?: TrackingMilestone[];
+}
+
 export default function PublicTrackOrderPage() {
   const [orderNumber, setOrderNumber] = useState("");
   const [emailOrPhone, setEmailOrPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [trackingData, setTrackingData] = useState<any | null>(null);
+  const [trackingData, setTrackingData] = useState<TrackingData | null>(null);
 
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -198,14 +225,14 @@ export default function PublicTrackOrderPage() {
               </h3>
 
               <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-[2px] before:bg-gradient-to-b before:from-[#072618] before:to-stone-300">
-                {trackingData.tracking_updates?.map((milestone: any, idx: number) => {
-                  const isLatest = idx === trackingData.tracking_updates.length - 1;
+                {trackingData.tracking_updates?.map((milestone: TrackingMilestone, idx: number, arr: TrackingMilestone[]) => {
+                  const isLatest = idx === arr.length - 1;
                   return (
                     <div key={milestone.id} className="relative">
                       <div
                         className={`absolute -left-[30px] top-0.5 w-6 h-6 rounded-full flex items-center justify-center border transition-all ${isLatest
-                            ? "bg-[#072618] text-[#f5b92e] border-[#12372a] shadow-md scale-110"
-                            : "bg-white text-emerald-600 border-emerald-500"
+                          ? "bg-[#072618] text-[#f5b92e] border-[#12372a] shadow-md scale-110"
+                          : "bg-white text-emerald-600 border-emerald-500"
                           }`}
                       >
                         {isLatest ? (

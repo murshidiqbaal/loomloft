@@ -118,7 +118,7 @@ export default function SixMoodsSection() {
     if (!section) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setIsVisible(true);
+      queueMicrotask(() => setIsVisible(true));
       return;
     }
 

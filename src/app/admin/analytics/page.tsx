@@ -35,14 +35,14 @@ export default function AdminAnalyticsPage() {
       const collections = cData.success && cData.collections ? cData.collections : [];
 
       const activeOrders = orders.filter(
-        (o: any) => !["CANCELLED", "REFUNDED"].includes(o.status)
+        (o: { status?: string; total?: number }) => !["CANCELLED", "REFUNDED"].includes(o.status ?? "")
       );
       const totalRevenue = activeOrders.reduce(
-        (sum: number, o: any) => sum + Number(o.total || 0),
+        (sum: number, o: { total?: number }) => sum + Number(o.total || 0),
         0
       );
       const aov = activeOrders.length > 0 ? Math.round(totalRevenue / activeOrders.length) : 0;
-      const deliveredCount = orders.filter((o: any) => o.status === "DELIVERED").length;
+      const deliveredCount = orders.filter((o: { status?: string }) => o.status === "DELIVERED").length;
 
       const byCat: Record<string, { count: number; revenue: number }> = {};
       for (const p of products) {
@@ -73,7 +73,7 @@ export default function AdminAnalyticsPage() {
   };
 
   useEffect(() => {
-    loadAnalytics();
+    queueMicrotask(() => loadAnalytics());
   }, []);
 
   return (

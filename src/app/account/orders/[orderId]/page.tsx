@@ -50,7 +50,7 @@ export default function CustomerOrderDetailPage({
   };
 
   useEffect(() => {
-    fetchOrder();
+    queueMicrotask(() => fetchOrder());
 
     // 13. Immediate reflection: Periodic polling every 8s while tab is open
     const interval = setInterval(() => {

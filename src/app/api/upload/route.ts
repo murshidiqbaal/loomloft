@@ -58,12 +58,13 @@ export async function POST(req: NextRequest) {
       files: uploadedResults,
       count: uploadedResults.length,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Upload API route error:", error);
+    const message = error instanceof Error ? error.message : "Failed to process and upload file(s).";
     return NextResponse.json(
       {
         success: false,
-        error: error.message || "Failed to process and upload file(s).",
+        error: message,
       },
       { status: 500 }
     );

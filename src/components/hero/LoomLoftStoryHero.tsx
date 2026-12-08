@@ -19,7 +19,9 @@ export default function LoomLoftStoryHero({ onAnimationComplete }: LoomLoftStory
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const onAnimationCompleteRef = useRef(onAnimationComplete);
-  onAnimationCompleteRef.current = onAnimationComplete;
+  useEffect(() => {
+    onAnimationCompleteRef.current = onAnimationComplete;
+  }, [onAnimationComplete]);
 
   const [currentFrame, setCurrentFrame] = useState(1);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -28,6 +30,25 @@ export default function LoomLoftStoryHero({ onAnimationComplete }: LoomLoftStory
   // Cached image elements
   const imagesRef = useRef<(HTMLImageElement | null)[]>([]);
   const frameProxyRef = useRef({ frame: 1 });
+
+  const renderImageToCanvas = useCallback((
+    ctx: CanvasRenderingContext2D,
+    canvas: HTMLCanvasElement,
+    img: HTMLImageElement
+  ) => {
+    const cw = canvas.width;
+    const ch = canvas.height;
+
+    // Cover mode scaling (maintains 16:9 ratio and fills screen seamlessly)
+    const scale = Math.max(cw / FRAME_WIDTH, ch / FRAME_HEIGHT);
+    const drawW = FRAME_WIDTH * scale;
+    const drawH = FRAME_HEIGHT * scale;
+    const offsetX = (cw - drawW) / 2;
+    const offsetY = (ch - drawH) / 2;
+
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+  }, []);
 
   // Draw a specific frame to the canvas with watermark overlay
   const drawFrame = useCallback((frameNum: number) => {
@@ -61,26 +82,7 @@ export default function LoomLoftStoryHero({ onAnimationComplete }: LoomLoftStory
     }
 
     renderImageToCanvas(ctx, canvas, img);
-  }, []);
-
-  const renderImageToCanvas = (
-    ctx: CanvasRenderingContext2D,
-    canvas: HTMLCanvasElement,
-    img: HTMLImageElement
-  ) => {
-    const cw = canvas.width;
-    const ch = canvas.height;
-
-    // Cover mode scaling (maintains 16:9 ratio and fills screen seamlessly)
-    const scale = Math.max(cw / FRAME_WIDTH, ch / FRAME_HEIGHT);
-    const drawW = FRAME_WIDTH * scale;
-    const drawH = FRAME_HEIGHT * scale;
-    const offsetX = (cw - drawW) / 2;
-    const offsetY = (ch - drawH) / 2;
-
-    ctx.clearRect(0, 0, cw, ch);
-    ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
-  };
+  }, [renderImageToCanvas]);
 
   const scrollToStore = () => {
     const storeEl = document.getElementById("loom-store-start");

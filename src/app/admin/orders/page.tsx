@@ -55,7 +55,7 @@ export default function AdminOrdersPage() {
   };
 
   useEffect(() => {
-    fetchOrders();
+    queueMicrotask(() => fetchOrders());
   }, [statusFilter, sortBy]);
 
   // Debounced search
@@ -173,7 +173,7 @@ export default function AdminOrdersPage() {
           <span className="text-xs text-stone-400 font-serif uppercase">Sort:</span>
           <select
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as any)}
+            onChange={(e) => setSortBy(e.target.value as "newest" | "oldest" | "highest" | "lowest")}
             className="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-stone-200 focus:outline-none"
           >
             <option value="newest">Newest First</option>

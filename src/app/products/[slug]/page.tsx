@@ -56,9 +56,11 @@ export default function ProductDetailPage() {
   useEffect(() => {
     if (product) {
       addRecentlyViewed(product);
-      setSelectedSize(product.sizes[0] || "Standard");
-      setSelectedColor(product.colors[0]?.name || "Standard");
-      setActiveImage(0);
+      queueMicrotask(() => {
+        setSelectedSize(product.sizes[0] || "Standard");
+        setSelectedColor(product.colors[0]?.name || "Standard");
+        setActiveImage(0);
+      });
     }
   }, [product]);
 

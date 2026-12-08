@@ -106,7 +106,7 @@ export default function AdminStoragePage() {
   }, [providerFilter, assetTypeFilter, searchQuery, showToast]);
 
   useEffect(() => {
-    loadAll();
+    queueMicrotask(() => loadAll());
   }, [loadAll]);
 
   const handleSaveSettings = async (e: React.FormEvent) => {

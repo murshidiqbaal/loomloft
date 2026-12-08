@@ -1,18 +1,15 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { InstagramIcon, YouTubeIcon, FacebookIcon } from "@/components/icons/BrandIcons";
 import { useStore } from "@/context/StoreContext";
 
 export default function Footer() {
   const router = useRouter();
   const pathname = usePathname();
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
   const { showToast } = useStore();
 
   const clickCountRef = useRef(0);
@@ -39,17 +36,6 @@ export default function Footer() {
     }, 1200);
   };
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !email.includes("@")) {
-      showToast("Please enter a valid email address", "error");
-      return;
-    }
-    setSubscribed(true);
-    showToast("Welcome to The Loom circle! 15% code sent.", "success");
-    setEmail("");
-  };
-
   if (pathname?.startsWith("/admin")) {
     return null;
   }
@@ -60,53 +46,6 @@ export default function Footer() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-[#e5a110] to-transparent" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Newsletter Section: "JOIN THE LOOM" */}
-        <div className="bg-[#072618] border border-[#e5a110]/30 rounded-3xl p-8 sm:p-12 mb-16 relative overflow-hidden shadow-2xl">
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-6 space-y-2">
-              <div className="inline-flex items-center space-x-2 text-[#e5a110] text-xs font-serif uppercase tracking-widest">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>The Loom Circle</span>
-              </div>
-              <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-white tracking-wide">
-                JOIN THE LOOM
-              </h3>
-              <p className="text-sm text-stone-300 font-sans max-w-md leading-relaxed">
-                Receive intimate invitations to private weaver drops, textile conservation journals, and 15% privilege code on your first handcrafted order.
-              </p>
-            </div>
-
-            <div className="lg:col-span-6">
-              {subscribed ? (
-                <div className="flex items-center space-x-3 p-4 bg-[#0d3824] border border-[#e5a110] rounded-2xl text-[#f5b92e]">
-                  <Check className="w-5 h-5 shrink-0" />
-                  <span className="text-sm font-serif tracking-wide">
-                    You are now connected to the LoomLoft guild. Use code <strong>FIRSTLOOM</strong> at checkout.
-                  </span>
-                </div>
-              ) : (
-                <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3">
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email address"
-                    className="flex-1 px-5 py-3.5 bg-[#04160d] border border-stone-700 focus:border-[#e5a110] rounded-xl text-sm text-white placeholder-stone-400 focus:outline-none transition-colors"
-                    required
-                  />
-                  <button
-                    type="submit"
-                    className="px-7 py-3.5 bg-[#e5a110] hover:bg-[#f5b92e] text-[#04160d] text-xs font-serif font-bold uppercase tracking-[0.2em] rounded-xl transition-all flex items-center justify-center space-x-2 shrink-0 shadow-lg"
-                  >
-                    <span>Subscribe</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </form>
-              )}
-            </div>
-          </div>
-        </div>
-
         {/* 4-Column Footer Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-stone-800">
           {/* Brand Info */}

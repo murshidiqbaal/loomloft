@@ -6,7 +6,7 @@ import type { Product } from "@/data/mockData";
 
 export const dynamic = "force-dynamic";
 
-function normalizeStory(raw: any, origin: string): Product["story"] {
+function normalizeStory(raw: unknown, origin: string): Product["story"] {
   const defaults: Product["story"] = {
     thread: "Hand-reeled indigenous silk spun on traditional charkha.",
     craft: "Woven on wooden pit looms with generational interlocking technique.",
@@ -28,45 +28,53 @@ function normalizeStory(raw: any, origin: string): Product["story"] {
   }
 
   if (parsed && typeof parsed === "object") {
+    const obj = parsed as Record<string, unknown>;
     return {
-      thread: parsed.thread || defaults.thread,
-      craft: parsed.craft || defaults.craft,
-      originCluster: parsed.originCluster || defaults.originCluster,
-      artisanNote: parsed.artisanNote || defaults.artisanNote,
-      careInstructions: Array.isArray(parsed.careInstructions)
-        ? parsed.careInstructions
+      thread: typeof obj.thread === "string" && obj.thread ? obj.thread : defaults.thread,
+      craft: typeof obj.craft === "string" && obj.craft ? obj.craft : defaults.craft,
+      originCluster:
+        typeof obj.originCluster === "string" && obj.originCluster
+          ? obj.originCluster
+          : defaults.originCluster,
+      artisanNote:
+        typeof obj.artisanNote === "string" && obj.artisanNote
+          ? obj.artisanNote
+          : defaults.artisanNote,
+      careInstructions: Array.isArray(obj.careInstructions)
+        ? obj.careInstructions.map(String)
         : defaults.careInstructions,
     };
   }
   return defaults;
 }
 
-function mapRowToProduct(r: Record<string, any>): Product {
+function mapRowToProduct(r: Record<string, unknown>): Product {
+  const origin = String(r.origin || "");
   return {
-    id: r.id,
-    slug: r.slug,
-    name: r.name,
-    sku: r.sku,
+    id: String(r.id || ""),
+    slug: String(r.slug || ""),
+    name: String(r.name || ""),
+    sku: String(r.sku || ""),
     price: Number(r.price || 0),
     originalPrice: r.original_price ? Number(r.original_price) : undefined,
-    category: r.category,
-    collection: r.collection,
-    fabric: r.fabric || "",
-    origin: r.origin || "",
-    weaveTechnique: r.weave_technique || "",
-    description: r.description || "",
-    story: normalizeStory(r.story, r.origin || ""),
-    sizes: Array.isArray(r.sizes) ? r.sizes : ["Free Size"],
-    colors: Array.isArray(r.colors) ? r.colors : [],
-    images: Array.isArray(r.images) ? r.images : [],
+    category: String(r.category || "Handloom") as Product["category"],
+    collection: String(r.collection || ""),
+    fabric: String(r.fabric || ""),
+    origin,
+    weaveTechnique: String(r.weave_technique || ""),
+    description: String(r.description || ""),
+    story: normalizeStory(r.story, origin),
+    sizes: Array.isArray(r.sizes) ? r.sizes.map(String) : ["Free Size"],
+    colors: Array.isArray(r.colors) ? (r.colors as Product["colors"]) : [],
+    images: Array.isArray(r.images) ? r.images.map(String) : [],
     stock: Number(r.stock ?? 0),
     rating: Number(r.rating ?? 5),
     reviewCount: Number(r.review_count ?? 0),
-    badge: r.badge || undefined,
+    badge: r.badge ? String(r.badge) : undefined,
     isFeatured: Boolean(r.is_featured),
     isNewArrival: Boolean(r.is_new_arrival),
     isBestSeller: Boolean(r.is_best_seller),
-    tags: Array.isArray(r.tags) ? r.tags : [],
+    tags: Array.isArray(r.tags) ? r.tags.map(String) : [],
   };
 }
 

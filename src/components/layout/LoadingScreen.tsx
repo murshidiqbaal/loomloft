@@ -11,7 +11,7 @@ export default function LoadingScreen() {
 
   useEffect(() => {
     if (pathname === "/" && window.innerWidth < 768) {
-      setLoading(false);
+      queueMicrotask(() => setLoading(false));
       return;
     }
 
