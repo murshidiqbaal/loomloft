@@ -1,13 +1,12 @@
 "use client";
 
-import React from "react";
+import ProductCard from "@/components/products/ProductCard";
+import { useStore } from "@/context/StoreContext";
+import { resolveImageUrl } from "@/lib/storage/url-resolver";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useStore } from "@/context/StoreContext";
-import ProductCard from "@/components/products/ProductCard";
-import { resolveImageUrl } from "@/lib/storage/url-resolver";
-import { ChevronRight, ArrowLeft } from "lucide-react";
 
 export default function CollectionDetailPage() {
   const params = useParams();

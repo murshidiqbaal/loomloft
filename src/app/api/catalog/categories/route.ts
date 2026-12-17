@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/supabase/admin";
-import { getSupabaseAdminClient } from "@/lib/supabase/storage";
+import { getSupabaseAdminClient, getSupabaseReadClient } from "@/lib/supabase/storage";
 import { isSupabaseStorageConfigured } from "@/lib/storage/storage-config";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  if (!isSupabaseStorageConfigured()) {
+  const supabase = getSupabaseReadClient();
+  if (!supabase) {
     return NextResponse.json({ success: true, tablesReady: false, categories: [] });
   }
 
   try {
-    const supabase = getSupabaseAdminClient();
     const { data, error } = await supabase
       .from("categories")
       .select("*")

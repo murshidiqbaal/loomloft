@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import ProductCard from "@/components/products/ProductCard";
+import { useStore } from "@/context/StoreContext";
+import { resolveImageUrl } from "@/lib/storage/url-resolver";
+import { ArrowRight, ShoppingBag, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useStore } from "@/context/StoreContext";
-import ProductCard from "@/components/products/ProductCard";
-import { resolveImageUrl } from "@/lib/storage/url-resolver";
-import { Sparkles, ArrowRight, ShoppingBag } from "lucide-react";
+import { useState } from "react";
 
 export default function CollectionsPage() {
   const { collections, products, catalogLoading } = useStore();
@@ -139,11 +139,10 @@ export default function CollectionsPage() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-serif uppercase tracking-wider transition-all cursor-pointer ${
-                    selectedCategory === cat
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-serif uppercase tracking-wider transition-all cursor-pointer ${selectedCategory === cat
                       ? "bg-gradient-to-r from-[#e5a110] to-[#f5b92e] text-[#04160d] font-bold shadow"
                       : "glass-pill text-stone-300 hover:text-white"
-                  }`}
+                    }`}
                 >
                   {cat}
                 </button>
