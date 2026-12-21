@@ -61,6 +61,7 @@ export default function Footer() {
                   src="/logo.png"
                   alt="LoomLoft Official Logo"
                   fill
+                  sizes="32px"
                   className="object-contain drop-shadow-[0_0_8px_rgba(245,185,46,0.5)] group-hover:scale-105 transition-transform"
                 />
               </div>

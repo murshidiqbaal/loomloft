@@ -120,6 +120,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 src="/logo.png"
                 alt="LoomLoft Logo"
                 fill
+                sizes="40px"
                 className="object-contain drop-shadow-[0_0_12px_rgba(245,185,46,0.7)]"
               />
             </div>
@@ -222,7 +223,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {mobileSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
           <div className="relative w-6 h-8">
-            <Image src="/logo.png" alt="LoomLoft" fill className="object-contain" />
+            <Image src="/logo.png" alt="LoomLoft" fill sizes="24px" className="object-contain" />
           </div>
           <span className="font-serif tracking-widest text-xs font-bold text-[#f5b92e]">
             LOOM LOFT ADMIN
@@ -254,6 +255,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     src="/logo.png"
                     alt="LoomLoft"
                     fill
+                    sizes="24px"
                     className="object-contain drop-shadow-[0_0_8px_rgba(245,185,46,0.6)]"
                   />
                 </div>

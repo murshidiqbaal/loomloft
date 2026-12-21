@@ -94,7 +94,9 @@ export default function LoadingScreen() {
               src="/logo.png"
               alt="LoomLoft Logo"
               fill
+              sizes="(max-width: 640px) 112px, 144px"
               priority
+              loading="eager"
               className="object-contain drop-shadow-[0_0_20px_rgba(245,185,46,0.6)] drop-shadow-[0_0_40px_rgba(229,161,16,0.3)]"
             />
           </motion.div>

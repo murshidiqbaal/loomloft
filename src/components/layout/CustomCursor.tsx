@@ -165,7 +165,7 @@ export default function CustomCursor() {
           y: cursorVariant === "view" ? mousePosition.y - 36 : mousePosition.y - 18,
           width: cursorVariant === "view" ? 72 : cursorVariant === "hover" ? 44 : 36,
           height: cursorVariant === "view" ? 72 : cursorVariant === "hover" ? 44 : 36,
-          backgroundColor: cursorVariant === "view" ? "rgba(245, 185, 46, 0.95)" : "transparent",
+          backgroundColor: cursorVariant === "view" ? "rgba(245, 185, 46, 0.95)" : "rgba(0, 0, 0, 0)",
           borderColor: cursorVariant === "view" ? "#e5a110" : "rgba(229, 161, 16, 0.6)",
           borderWidth: cursorVariant === "view" ? 0 : 1.5,
           scale: 1

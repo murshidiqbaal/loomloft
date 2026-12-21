@@ -460,6 +460,7 @@ export default function MobilePendulumWipeHero({
               width={301}
               height={514}
               priority
+              loading="eager"
               className="w-full h-full object-contain pointer-events-none"
             />
           </div>

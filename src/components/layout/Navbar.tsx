@@ -141,7 +141,9 @@ export default function Navbar() {
                 src="/logo.png"
                 alt="LoomLoft Official Logo"
                 fill
+                sizes="32px"
                 priority
+                loading="eager"
                 className="object-contain drop-shadow-[0_0_8px_rgba(245,185,46,0.5)] group-hover:scale-105 transition-transform"
               />
             </div>
@@ -277,6 +279,7 @@ export default function Navbar() {
                     src="/logo.png"
                     alt="LoomLoft"
                     fill
+                    sizes="28px"
                     className="object-contain drop-shadow-[0_0_8px_rgba(245,185,46,0.5)]"
                   />
                 </div>
