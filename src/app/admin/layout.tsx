@@ -11,38 +11,26 @@ import {
   Layers,
   ShoppingBag,
   Users,
-  Tag,
-  Star,
-  Sliders,
-  Settings,
-  HardDrive,
-  ShieldCheck,
   LogOut,
   ExternalLink,
   Lock,
   Mail,
   Eye,
   EyeOff,
-  Sparkles,
   ArrowRight,
   KeyRound,
   Grid,
-  Percent,
-  Warehouse,
-  BarChart3,
-  Search,
-  Bell,
   Menu,
   X,
   ChevronRight,
+  Plus,
 } from "lucide-react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { isAdmin, adminEmail, adminLogin, adminLogout, showToast } = useStore();
+  const { isAdmin, adminEmail, adminLogin, adminLogout } = useStore();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [globalSearch, setGlobalSearch] = useState("");
 
   // Lockscreen credentials state
   const [emailInput, setEmailInput] = useState("");
@@ -92,18 +80,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const navItems = [
     { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-    { label: "Orders & Dispatch", href: "/admin/orders", icon: ShoppingBag },
     { label: "Products", href: "/admin/products", icon: Package },
-    { label: "Categories", href: "/admin/categories", icon: Grid },
     { label: "Collections", href: "/admin/collections", icon: Layers },
-    { label: "Offers & Coupons", href: "/admin/offers", icon: Percent },
-    { label: "Inventory", href: "/admin/inventory", icon: Warehouse },
+    { label: "Categories", href: "/admin/categories", icon: Grid },
+    { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
     { label: "Customers", href: "/admin/customers", icon: Users },
-    { label: "Patron Reviews", href: "/admin/reviews", icon: Star },
-    { label: "Homepage CMS", href: "/admin/homepage", icon: Sliders },
-    { label: "Storage & Media", href: "/admin/storage", icon: HardDrive },
-    { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
-    { label: "Store Settings", href: "/admin/settings", icon: Settings },
   ];
 
   // If not authenticated, render luxury security lock screen
@@ -159,7 +140,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     setEmailInput(e.target.value);
                     if (errorMsg) setErrorMsg("");
                   }}
-                  placeholder="loomloft2026@gmail.com"
+                  placeholder="loomloftofficial@gmail.com"
                   className="w-full pl-10 pr-4 py-3 glass-input rounded-xl text-xs text-white placeholder-stone-500 focus:outline-none transition-all"
                   required
                 />
@@ -321,10 +302,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0 shadow-[0_0_8px_#34d399]" />
             <div className="truncate">
               <span className="block text-[9px] uppercase tracking-wider text-[#f5b92e] font-serif font-semibold">
-                Master Curator
+                Store Admin
               </span>
               <span className="text-white font-mono text-[10px] truncate block opacity-90">
-                {adminEmail || "loomloft2026@gmail.com"}
+                {adminEmail || "loomloftofficial@gmail.com"}
               </span>
             </div>
           </div>
@@ -333,7 +314,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             href="/"
             className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 text-xs text-stone-300 hover:text-[#f5b92e] hover:border-[#e5a110]/40 transition-all group border border-transparent"
           >
-            <span className="font-serif uppercase tracking-wider">Live Storefront</span>
+            <span className="font-serif uppercase tracking-wider">View Website</span>
             <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </Link>
 
@@ -342,7 +323,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             className="flex items-center space-x-2 w-full px-3.5 py-2.5 rounded-xl text-xs text-rose-300 hover:bg-rose-950/40 border border-transparent hover:border-rose-800/40 transition-all font-serif uppercase tracking-wider cursor-pointer"
           >
             <LogOut className="w-4 h-4 text-rose-400" />
-            <span>Lock Console</span>
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>
@@ -351,42 +332,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header */}
         <header className="h-16 bg-[#0a1a12]/90 backdrop-blur-md border-b border-[#e5a110]/20 px-6 sm:px-10 flex items-center justify-between sticky top-0 z-20">
-          {/* Global Search Bar */}
-          <div className="flex-1 max-w-md relative">
-            <Search className="w-4 h-4 text-[#f5b92e] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={globalSearch}
-              onChange={(e) => setGlobalSearch(e.target.value)}
-              placeholder="Search orders, customers, SKUs, tracking..."
-              className="w-full pl-10 pr-4 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-stone-200 placeholder-stone-500 focus:outline-none focus:border-[#e5a110]/60 transition-all"
-            />
-          </div>
+          <p className="text-xs font-serif uppercase tracking-[0.2em] text-stone-300">
+            LoomLoft Store Manager
+          </p>
 
-          {/* Header Action Badges */}
-          <div className="flex items-center space-x-4 pl-4">
-            {/* Quick status pill */}
-            <div className="hidden sm:inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#12372a] text-[#f5b92e] border border-[#e5a110]/30 text-[10px] font-serif uppercase tracking-wider">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Appwrite TablesDB &bull; Active</span>
-            </div>
-
-            {/* Notifications */}
-            <button
-              onClick={() => showToast("All system webhooks and tracking logs healthy", "info")}
-              className="relative p-2 rounded-xl bg-black/40 text-stone-300 hover:text-white border border-white/10 transition-colors"
-              title="Notifications"
+          <div className="flex items-center space-x-3">
+            <Link
+              href="/admin/products"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#e5a110] hover:bg-[#f5b92e] text-[#04160d] text-xs font-serif font-bold uppercase tracking-wider transition-colors"
             >
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#f5b92e]" />
-            </button>
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Product</span>
+            </Link>
 
-            {/* Admin Avatar */}
-            <div className="flex items-center space-x-2 pl-2 border-l border-white/10">
-              <div className="w-8 h-8 rounded-full bg-[#12372a] border border-[#e5a110]/40 flex items-center justify-center font-serif text-xs font-bold text-[#f5b92e]">
-                LL
-              </div>
-            </div>
+            <Link
+              href="/"
+              target="_blank"
+              className="hidden sm:inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-stone-200 border border-white/10 text-xs font-serif uppercase tracking-wider transition-colors"
+            >
+              <span>Open Website</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#f5b92e]" />
+            </Link>
           </div>
         </header>
 
