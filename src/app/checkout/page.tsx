@@ -211,7 +211,12 @@ export default function CheckoutPage() {
       });
 
       const data = await res.json();
-      const realOrder = data.success ? data.order : null;
+      if (!res.ok || !data.success || !data.order) {
+        showToast(data.message || "Could not save your order. Please try again.", "error");
+        setIsProcessing(false);
+        return;
+      }
+      const realOrder = data.order;
 
       // Also clear local cart & record in local store
       createOrder({
@@ -235,20 +240,7 @@ export default function CheckoutPage() {
 
       clearCart();
       setIsProcessing(false);
-      setCompletedOrder(realOrder || {
-        order_number: `LL-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-        id: "ord-new",
-        total: cartTotal,
-        status: "PENDING",
-        customer_email: contact.email,
-        items: cart.map((i) => ({
-          product_name_snapshot: i.product.name,
-          quantity: i.quantity,
-          price_snapshot: i.product.price,
-          selected_size: i.size,
-          selected_color: i.color,
-        })),
-      });
+      setCompletedOrder(realOrder);
       setStep(3);
 
       try {

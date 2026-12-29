@@ -6,6 +6,8 @@ import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
 import { OrderRecord, OrderStatus, TrackingUpdateRecord, isValidTransition } from "@/types/ecommerce";
 import { convertFileToWebP } from "@/lib/client-image-converter";
+import ShiprocketPanel from "@/components/admin/ShiprocketPanel";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   ArrowLeft,
   Truck,
@@ -90,6 +92,28 @@ export default function AdminOrderDetailPage({
 
   useEffect(() => {
     queueMicrotask(() => fetchOrder());
+
+    if (!isSupabaseConfigured) return;
+    const channel = supabase
+      .channel(`loomloft-order-${orderId}`)
+      .on("broadcast", { event: "order_changed" }, () => {
+        fetchOrder();
+      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "customer_orders" },
+        () => fetchOrder()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "shipments" },
+        () => fetchOrder()
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [orderId]);
 
   // Open modal with smart milestone defaults
@@ -432,6 +456,9 @@ export default function AdminOrderDetailPage({
               )}
             </div>
           </div>
+
+          {/* Shiprocket Shipping & Logistics Panel */}
+          <ShiprocketPanel order={order} onRefreshOrder={fetchOrder} />
         </div>
 
         {/* Right Column: ORDER TRACKING TIMELINE */}

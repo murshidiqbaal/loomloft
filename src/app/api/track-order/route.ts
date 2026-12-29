@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPublicTracking } from "@/lib/db/orders";
+import { getShipmentByOrderNumber } from "@/lib/shiprocket";
 
 // Simple in-memory rate limiter per IP: max 20 requests per minute
 const rateLimitMap = new Map<string, { count: number; expiresAt: number }>();
@@ -45,6 +46,27 @@ export async function POST(req: NextRequest) {
         },
         { status: 404 }
       );
+    }
+
+    const shiprocketShipment = await getShipmentByOrderNumber(orderNumber);
+    if (shiprocketShipment) {
+      const mergedShipment = {
+        ...(trackingData.shipment || {}),
+        courier_name: shiprocketShipment.courier_name || trackingData.shipment?.courier_name || "",
+        tracking_number: shiprocketShipment.awb_number || trackingData.shipment?.tracking_number || "",
+        tracking_url: shiprocketShipment.tracking_url || trackingData.shipment?.tracking_url,
+        expected_delivery:
+          shiprocketShipment.expected_delivery || trackingData.shipment?.expected_delivery,
+        status: shiprocketShipment.shipment_status || trackingData.shipment?.status,
+      };
+      return NextResponse.json({
+        success: true,
+        tracking: {
+          ...trackingData,
+          shipment: mergedShipment,
+          shiprocket_history: shiprocketShipment.tracking_history || [],
+        },
+      });
     }
 
     return NextResponse.json({ success: true, tracking: trackingData });

@@ -17,9 +17,11 @@ export const SUPABASE_PRODUCTS_BUCKET =
 export const SUPABASE_SAREES_BUCKET = "loomloft-sarees";
 export const SUPABASE_NIGHTY_BUCKET = "loomloft-nighty";
 export const SUPABASE_COMMON_BUCKET = "loomloft-common";
+export const SUPABASE_OFFER_PRODUCTS_BUCKET = "loomloft-offer-products";
 
 /**
  * Routes uploads to the dedicated Supabase bucket:
+ * - Offer Products -> loomloft-offer-products
  * - Nighty / Nightwear / Loungewear -> loomloft-nighty
  * - Sarees / Kanchipuram / Banarasi / Bridal / Zari / Silk -> loomloft-sarees
  * - Everything else -> loomloft-common
@@ -29,6 +31,9 @@ export function resolveSupabaseBucket(
   productCategory?: string
 ): string {
   const hint = (productCategory || "").toLowerCase();
+  if (assetType === "offer-product" || hint.includes("offer-product")) {
+    return SUPABASE_OFFER_PRODUCTS_BUCKET;
+  }
   if (
     hint.includes("nighty") ||
     hint.includes("nightwear") ||

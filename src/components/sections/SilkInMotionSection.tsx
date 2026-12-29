@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useStore } from "@/context/StoreContext";
+import { useBrandSection } from "@/lib/brand-content";
 import type { CollectionItem, Product } from "@/data/mockData";
 import MuseReelsHeading from "./silk-in-motion/MuseReelsHeading";
 import MuseReelsCarousel from "./silk-in-motion/MuseReelsCarousel";
@@ -104,21 +105,28 @@ function findMatchingProduct(
 
 export default function SilkInMotionSection() {
   const { products, collections } = useStore();
+  const brand = useBrandSection("section-07");
 
   const reels: MuseReelItem[] = useMemo(
     () =>
-      REEL_BLUEPRINTS.map((bp) => ({
-        id: bp.id,
-        title: bp.title,
-        caption: bp.caption,
-        collectionName: bp.collectionName,
-        collectionHref: findCollectionHref(collections, bp.collectionName),
-        posterUrl: bp.posterUrl,
-        posterAlt: bp.posterAlt,
-        productMatch: findMatchingProduct(products, bp.matchKeywords),
-      })),
-    [products, collections]
+      REEL_BLUEPRINTS.map((bp, idx) => {
+        const colName = brand.collection_labels[idx] || bp.collectionName;
+        const poster = brand.media_urls[idx] || bp.posterUrl;
+        return {
+          id: bp.id,
+          title: bp.title,
+          caption: bp.caption,
+          collectionName: colName,
+          collectionHref: findCollectionHref(collections, colName),
+          posterUrl: poster,
+          posterAlt: bp.posterAlt,
+          productMatch: findMatchingProduct(products, bp.matchKeywords),
+        };
+      }),
+    [products, collections, brand.collection_labels, brand.media_urls]
   );
+
+  if (!brand.is_visible) return null;
 
   return (
     <section
@@ -126,7 +134,14 @@ export default function SilkInMotionSection() {
       className="relative overflow-x-clip bg-transparent py-16 sm:py-24"
     >
       <div className="mx-auto max-w-[1440px]">
-        <MuseReelsHeading />
+        <MuseReelsHeading
+          eyebrow={brand.eyebrow}
+          heading={brand.heading}
+          description={brand.description}
+          supportingText={brand.supporting_text}
+          ctaLabel={brand.cta_label}
+          ctaHref={brand.cta_href}
+        />
         <MuseReelsCarousel reels={reels} />
       </div>
     </section>

@@ -4,6 +4,7 @@ import React, { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
+import { useBrandSection } from "@/lib/brand-content";
 import { LOOKS_CONFIG, type LookDefinition } from "@/data/looksData";
 import { Product } from "@/data/mockData";
 import { formatPrice } from "@/lib/utils";
@@ -26,6 +27,7 @@ export default function TryTheLookSection() {
     isInWishlist,
     showToast,
   } = useStore();
+  const brand = useBrandSection("section-02");
 
   const activeLooks = useMemo(
     () =>
@@ -168,6 +170,8 @@ export default function TryTheLookSection() {
   const prevIdx = (activeIndex - 1 + activeLooks.length) % activeLooks.length;
   const nextIdx = (activeIndex + 1) % activeLooks.length;
 
+  if (!brand.is_visible) return null;
+
   return (
     <section
       aria-labelledby="try-the-look-heading"
@@ -177,21 +181,32 @@ export default function TryTheLookSection() {
         {/* Section Introduction */}
         <div className="text-left max-w-2xl mb-8 sm:mb-10">
           <p className="font-sans text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-[#D9BB78]">
-            STYLED HEAD TO TOE
+            {brand.eyebrow}
           </p>
           <h2
             id="try-the-look-heading"
             className="mt-1.5 font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[0.02em] text-[#FAF8F2] leading-[1.1]"
           >
-            Try the{" "}
-            <span className="italic font-normal text-[#D9BB78] underline decoration-[#C5A15A]/50 decoration-1 underline-offset-8">
-              Look.
-            </span>
+            {brand.heading}
           </h2>
           <p className="mt-3 font-sans text-xs sm:text-sm text-stone-300 leading-relaxed">
-            Discover complete looks, styled head to toe. Choose a look and
-            explore every piece that brings it together.
+            {brand.description}
           </p>
+          {brand.supporting_text && (
+            <p className="mt-2 font-sans text-xs text-[#D9BB78]/90 italic">
+              {brand.supporting_text}
+            </p>
+          )}
+          {brand.cta_label && (
+            <div className="mt-4">
+              <Link
+                href={brand.cta_href || "/collections"}
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#C6A15B]/55 text-[10px] sm:text-[11px] font-serif uppercase tracking-[0.22em] text-[#D9BB78] hover:bg-[#183D32]/60 hover:text-[#F8F5EC] transition-colors"
+              >
+                <span>{brand.cta_label}</span>
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* Main 2-Column Layout (Mobile: Stacked Model -> Products; Desktop: Left Gallery / Right Shoppable Panel) */}

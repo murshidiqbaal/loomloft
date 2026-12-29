@@ -9,8 +9,11 @@ import SixMoodsSection from "@/components/sections/SixMoodsSection";
 import TryTheLookSection from "@/components/sections/TryTheLookSection";
 import PickASilkSection from "@/components/sections/PickASilkSection";
 import EveryWeaveRailSection from "@/components/sections/EveryWeaveRailSection";
+import RackSpotlightSection from "@/components/sections/RackSpotlightSection";
 import FeelTheDrapeSection from "@/components/sections/FeelTheDrapeSection";
 import SilkInMotionSection from "@/components/sections/SilkInMotionSection";
+import BridalCollectionSection from "@/components/sections/BridalCollectionSection";
+import EditorialTickerSection from "@/components/sections/EditorialTickerSection";
 import CustomerReviews from "@/components/social/CustomerReviews";
 import { resolveImageUrl } from "@/lib/storage/url-resolver";
 import { ArrowRight, Compass } from "lucide-react";
@@ -91,11 +94,20 @@ export default function HomePage() {
           {/* SECTION 04: EVERY WEAVE, ON THE RAIL */}
           <EveryWeaveRailSection />
 
+          {/* SECTION 05: RACK PRODUCT SPOTLIGHT */}
+          <RackSpotlightSection />
+
           {/* SECTION 06: FEEL THE DRAPE (THE MUSE FILM) */}
           <FeelTheDrapeSection />
 
           {/* SECTION 07: SILK IN MOTION / MUSE REELS */}
           <SilkInMotionSection />
+
+          {/* SECTION 08: BRIDAL COLLECTION */}
+          <BridalCollectionSection />
+
+          {/* SECTION 09: EDITORIAL TICKER */}
+          <EditorialTickerSection />
 
           {/* SECTION 3: COMPACT SHOP BY COLLECTION GRID */}
           {collections.length > 0 && (

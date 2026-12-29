@@ -37,6 +37,9 @@ interface TrackingData {
   shipment?: {
     courier_name?: string;
     tracking_number?: string;
+    tracking_url?: string;
+    expected_delivery?: string;
+    status?: string;
   };
   tracking_updates?: TrackingMilestone[];
 }
@@ -213,6 +216,21 @@ export default function PublicTrackOrderPage() {
                     <span className="font-mono text-xs text-stone-500 block">
                       AWB: {trackingData.shipment.tracking_number}
                     </span>
+                  )}
+                  {trackingData.shipment.expected_delivery && (
+                    <span className="text-[11px] text-emerald-700 font-medium block mt-0.5">
+                      Estimated Delivery: {trackingData.shipment.expected_delivery}
+                    </span>
+                  )}
+                  {trackingData.shipment.tracking_url && (
+                    <a
+                      href={trackingData.shipment.tracking_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-[#072618] underline font-serif mt-0.5 inline-block"
+                    >
+                      Live Courier Link
+                    </a>
                   )}
                 </div>
               )}

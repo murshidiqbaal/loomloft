@@ -6,11 +6,13 @@ import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { InstagramIcon, YouTubeIcon, FacebookIcon } from "@/components/icons/BrandIcons";
 import { useStore } from "@/context/StoreContext";
+import { useBrandSection } from "@/lib/brand-content";
 
 export default function Footer() {
   const router = useRouter();
   const pathname = usePathname();
   const { showToast } = useStore();
+  const brandIntro = useBrandSection("brand-intro");
 
   const clickCountRef = useRef(0);
   const clickTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -74,9 +76,17 @@ export default function Footer() {
                 </p>
               </div>
             </Link>
-            <p className="text-xs text-stone-400 leading-relaxed font-sans max-w-sm">
-              Honoring India&apos;s sacred handloom heritage. Every textile is created in artisan clusters across Chanderi, Kanchipuram, Varanasi, Kutch, and Srinagar without mechanical compromise.
+            <p className="text-xs font-serif text-[#f5b92e] tracking-wide">
+              {brandIntro.heading}
             </p>
+            <p className="text-xs text-stone-400 leading-relaxed font-sans max-w-sm">
+              {brandIntro.description}
+            </p>
+            {brandIntro.collection_labels.length > 0 && (
+              <p className="text-[10px] font-serif uppercase tracking-[0.2em] text-stone-300">
+                {brandIntro.collection_labels.join(" · ")}
+              </p>
+            )}
 
             {/* Official Social Links */}
             <div className="pt-2">

@@ -8,6 +8,7 @@ export type StorageDestination = "auto" | StorageProvider;
 
 export type AssetType =
   | "product"
+  | "offer-product"
   | "collection"
   | "banner"
   | "logo"

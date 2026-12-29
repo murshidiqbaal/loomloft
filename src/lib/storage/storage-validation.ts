@@ -17,6 +17,7 @@ export const ALLOWED_MIME_TYPES: AllowedMimeType[] = [
 
 export const ALLOWED_ASSET_TYPES: AssetType[] = [
   "product",
+  "offer-product",
   "collection",
   "banner",
   "logo",
@@ -151,6 +152,7 @@ export function generateObjectKey(
 
   const folderMap: Record<AssetType, string> = {
     product: "products",
+    "offer-product": "offer-products",
     collection: "collections",
     banner: "banners",
     logo: "logos",

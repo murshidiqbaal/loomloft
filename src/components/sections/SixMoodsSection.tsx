@@ -4,6 +4,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
+import { useBrandSection } from "@/lib/brand-content";
 import { resolveImageUrl } from "@/lib/storage/url-resolver";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -87,6 +88,7 @@ const ARCH_INNER_PATH =
 
 export default function SixMoodsSection() {
   const { collections } = useStore();
+  const brand = useBrandSection("section-01");
   const rawId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const clipId = `loom-arch-clip-${rawId}`;
 
@@ -96,19 +98,21 @@ export default function SixMoodsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
 
-  // Merge configurable defaults with live admin/DB collections if present
-  const items: MoodCollectionItem[] = SIX_MOODS_DATA.map((mood) => {
+  // Merge configurable defaults with Brand Content collection labels & live collections
+  const items: MoodCollectionItem[] = SIX_MOODS_DATA.map((mood, idx) => {
+    const labelOverride = brand.collection_labels[idx];
+    const mediaOverride = brand.media_urls[idx];
     const liveMatch = collections.find(
       (c) =>
         c.slug.toLowerCase() === mood.id ||
         c.title.toLowerCase() === mood.title.toLowerCase()
     );
-    if (!liveMatch) return mood;
     return {
       ...mood,
-      image: liveMatch.image ? resolveImageUrl(liveMatch.image, mood.image) : mood.image,
-      href: `/collections/${liveMatch.slug}`,
-      description: liveMatch.description || mood.description,
+      title: (labelOverride || mood.title).toUpperCase(),
+      image: mediaOverride || (liveMatch?.image ? resolveImageUrl(liveMatch.image, mood.image) : mood.image),
+      href: liveMatch ? `/collections/${liveMatch.slug}` : mood.href,
+      description: liveMatch?.description || mood.description,
     };
   });
 
@@ -168,6 +172,8 @@ export default function SixMoodsSection() {
     setActiveIndex(clamped);
   };
 
+  if (!brand.is_visible) return null;
+
   return (
     <section
       ref={sectionRef}
@@ -191,25 +197,32 @@ export default function SixMoodsSection() {
         }`}
       >
         <p className="font-sans text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-[#D9BB78]">
-          THE LOOMLOFT COLLECTION
+          {brand.eyebrow}
         </p>
 
         <h2
           id="six-moods-heading"
           className="mt-2 font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[0.02em] text-[#FAF8F2] leading-[1.12]"
         >
-          Six Moods.{" "}
-          <span className="italic font-normal text-[#D9BB78]">
-            Timeless Drapes.
-          </span>
+          {brand.heading}
         </h2>
 
         <div className="mx-auto my-3.5 h-[1px] w-16 bg-[#C5A15A]" />
 
         <p className="mx-auto max-w-xl font-sans text-xs sm:text-sm text-stone-300 leading-relaxed">
-          Woven by hand, made for every moment. Six expressions of Indian
-          craftsmanship, tradition and timeless elegance.
+          {brand.description}
         </p>
+
+        {brand.cta_label && (
+          <div className="mt-5">
+            <Link
+              href={brand.cta_href || "/collections"}
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#C6A15B]/55 text-[10px] sm:text-[11px] font-serif uppercase tracking-[0.22em] text-[#D9BB78] hover:bg-[#183D32]/60 hover:text-[#F8F5EC] transition-colors"
+            >
+              <span>{brand.cta_label}</span>
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* MOBILE HORIZONTAL ARCH GALLERY (< 768px) — Peeking adjacent arches */}

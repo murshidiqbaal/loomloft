@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
 import { OrderRecord, OrderStatus } from "@/types/ecommerce";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   ShoppingBag,
   Search,
@@ -56,6 +57,43 @@ export default function AdminOrdersPage() {
 
   useEffect(() => {
     queueMicrotask(() => fetchOrders());
+
+    // Real-time order updates via Supabase Realtime + background sync
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        fetchOrders();
+      }
+    }, 10000);
+
+    if (!isSupabaseConfigured) {
+      return () => clearInterval(interval);
+    }
+
+    const channel = supabase
+      .channel("loomloft-orders-realtime")
+      .on("broadcast", { event: "order_changed" }, () => {
+        fetchOrders();
+      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "customer_orders" },
+        () => {
+          fetchOrders();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "shipments" },
+        () => {
+          fetchOrders();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      clearInterval(interval);
+      supabase.removeChannel(channel);
+    };
   }, [statusFilter, sortBy]);
 
   // Debounced search

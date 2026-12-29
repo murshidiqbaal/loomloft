@@ -6,6 +6,7 @@ import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import Navbar from "@/components/layout/Navbar";
 import Toast from "@/components/layout/Toast";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
+import OfferProductPopup from "@/components/layout/OfferProductPopup";
 import ProductQuickViewModal from "@/components/products/ProductQuickViewModal";
 import SearchOverlay from "@/components/search/SearchOverlay";
 import { StoreProvider } from "@/context/StoreContext";
@@ -91,6 +92,7 @@ export default function RootLayout({
           <CartDrawer />
           <SearchOverlay />
           <ProductQuickViewModal />
+          <OfferProductPopup />
           <WhatsAppButton />
           <Toast />
         </StoreProvider>

@@ -24,6 +24,8 @@ import {
   X,
   ChevronRight,
   Plus,
+  Tag,
+  Sliders,
 } from "lucide-react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -81,6 +83,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const navItems = [
     { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
     { label: "Products", href: "/admin/products", icon: Package },
+    { label: "Offer Products", href: "/admin/offer-products", icon: Tag },
+    { label: "Brand Content", href: "/admin/brand-content", icon: Sliders },
     { label: "Collections", href: "/admin/collections", icon: Layers },
     { label: "Categories", href: "/admin/categories", icon: Grid },
     { label: "Orders", href: "/admin/orders", icon: ShoppingBag },

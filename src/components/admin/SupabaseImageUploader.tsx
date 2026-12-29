@@ -44,7 +44,7 @@ interface SupabaseImageUploaderProps {
     altText?: string;
     isPrimary?: boolean;
   }[];
-  folder?: "products" | "categories" | "collections" | "banners" | "general";
+  folder?: "products" | "offer-products" | "categories" | "collections" | "banners" | "general";
   entityId?: string;
   productCategory?: string;
   maxImages?: number;

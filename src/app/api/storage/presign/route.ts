@@ -14,6 +14,8 @@ import {
 const FOLDER_TO_ASSET_TYPE: Record<string, AssetType> = {
   products: "product",
   product: "product",
+  "offer-products": "offer-product",
+  "offer-product": "offer-product",
   categories: "general",
   collections: "collection",
   collection: "collection",

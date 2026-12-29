@@ -4,6 +4,7 @@ import React, { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
+import { useBrandSection } from "@/lib/brand-content";
 import { Product } from "@/data/mockData";
 import { formatPrice } from "@/lib/utils";
 import { resolveImageUrl } from "@/lib/storage/url-resolver";
@@ -27,6 +28,7 @@ export default function EveryWeaveRailSection() {
     setQuickViewProduct,
     showToast,
   } = useStore();
+  const brand = useBrandSection("section-04");
 
   const railRef = useRef<HTMLDivElement>(null);
   const [activeFilter, setActiveFilter] = useState("All");
@@ -81,6 +83,8 @@ export default function EveryWeaveRailSection() {
     toggleWishlist(product);
   };
 
+  if (!brand.is_visible) return null;
+
   return (
     <section
       aria-labelledby="every-weave-rail-heading"
@@ -91,21 +95,32 @@ export default function EveryWeaveRailSection() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div className="max-w-xl">
             <p className="font-sans text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-[#D9BB78]">
-              THE LOOMLOFT RAIL
+              {brand.eyebrow}
             </p>
             <h2
               id="every-weave-rail-heading"
               className="mt-1.5 font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[0.02em] text-[#F8F5EC] leading-[1.1]"
             >
-              Every Weave,{" "}
-              <span className="italic font-normal text-[#C6A15B]">
-                on the Rail.
-              </span>
+              {brand.heading}
             </h2>
             <p className="mt-2.5 font-sans text-xs sm:text-sm text-[#E8DDC8] leading-relaxed">
-              Explore handpicked silks, thoughtfully arranged for you. Find the
-              weave that speaks to your moment.
+              {brand.description}
             </p>
+            {brand.supporting_text && (
+              <p className="mt-1.5 font-sans text-xs italic text-[#D9BB78]/90">
+                {brand.supporting_text}
+              </p>
+            )}
+            {brand.cta_label && (
+              <div className="mt-4">
+                <Link
+                  href={brand.cta_href || "/products"}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#C6A15B]/55 text-[10px] sm:text-[11px] font-serif uppercase tracking-[0.22em] text-[#D9BB78] hover:bg-[#183D32]/60 hover:text-[#F8F5EC] transition-colors"
+                >
+                  <span>{brand.cta_label}</span>
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Rail Filter Pills & Desktop Arrows */}

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/context/StoreContext";
+import { useBrandSection } from "@/lib/brand-content";
 import { Product } from "@/data/mockData";
 import { Sparkles } from "lucide-react";
 import PickASilkHeading from "./pick-a-silk/PickASilkHeading";
@@ -10,6 +11,7 @@ import SilkCarouselIndicator from "./pick-a-silk/SilkCarouselIndicator";
 
 export default function PickASilkSection() {
   const { products } = useStore();
+  const brand = useBrandSection("section-03");
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -111,6 +113,8 @@ export default function PickASilkSection() {
     return diff;
   };
 
+  if (!brand.is_visible) return null;
+
   return (
     <section
       ref={sectionRef}
@@ -121,7 +125,15 @@ export default function PickASilkSection() {
         paddingRight: "env(safe-area-inset-right, 0px)",
       }}
     >
-      <PickASilkHeading visible={visible} />
+      <PickASilkHeading
+        visible={visible}
+        eyebrow={brand.eyebrow}
+        heading={brand.heading}
+        description={brand.description}
+        supportingText={brand.supporting_text}
+        ctaLabel={brand.cta_label}
+        ctaHref={brand.cta_href}
+      />
 
       {silkProducts.length === 0 ? (
         <div className="mx-5 sm:mx-auto max-w-md mt-8 p-6 rounded-2xl border border-[#C6A15B]/30 bg-[#102A21]/80 text-center space-y-2">
